@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-Drama Fluency: Belajar Korea dari Nol Sampai Tanpa Subtitle</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Noto Sans KR untuk tipografi Hangeul yang sangat jelas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tone.js untuk efek suara interaksi kuis tanpa URL eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        kr: ['"Noto Sans KR"', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FAF8F5',
+                        navy: {
+                            800: '#1E2440',
+                            900: '#14182D',
+                        },
+                        coral: {
+                            500: '#F45D6C',
+                            600: '#E04353',
+                        },
+                        hanbok: {
+                            indigo: '#2E3A67',
+                            rose: '#FF6B7A',
+                            gold: '#F59E0B',
+                            mint: '#10B981'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Kustomisasi gaya untuk estetika Korean Modern & interaksi halus */
+        body {
+            background-color: #FAF8F5;
+            color: #1E2440;
+            overflow-x: hidden;
+        }
+
+        .font-kr {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        /* Animasi Flip Card untuk Flashcard */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+
+        /* Animasi Pop & Pulse halus */
+        @keyframes softPop {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: softPop 0.3s ease-out forwards;
+        }
+
+        /* Custom Scrollbar untuk navigasi horizontal */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Efek Gelombang Suara saat TTS aktif */
+        @keyframes soundWave {
+            0%, 100% { height: 6px; }
+            50% { height: 18px; }
+        }
+        .wave-bar {
+            animation: soundWave 0.6s infinite ease-in-out;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    </style>
+</head>
+<body class="antialiased selection:bg-coral-500 selection:text-white">
+
+    <!-- Notifikasi Toast / Message Box (Pengganti alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Modal Konfirmasi Reset Progres -->
+    <div id="reset-modal" class="fixed inset-0 bg-navy-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-pop">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-coral-600 flex items-center justify-center text-xl mb-4">
+                <i class="fa-solid fa-rotate-left"></i>
+            </div>
+            <h3 class="text-xl font-bold text-navy-900 mb-2">Ulangi dari Awal?</h3>
+            <p class="text-slate-600 text-sm mb-6 leading-relaxed">
+                Semua XP, level, kartu kosakata yang sudah dihafal, dan status penyelesaian modul akan dihapus. Anda akan kembali ke level <strong>Penonton Pemula (0 XP)</strong>.
+            </p>
+            <div class="flex gap-3 justify-end">
+                <button onclick="closeResetModal()" class="px-5 py-2.5 rounded-xl font-semibold text-slate-600 hover:bg-slate-100 transition">
+                    Batal
+                </button>
+                <button onclick="confirmResetProgress()" class="px-5 py-2.5 rounded-xl font-semibold bg-coral-500 hover:bg-coral-600 text-white shadow-lg shadow-coral-500/30 transition">
+                    Ya, Reset Progres
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER & DASHBOARD PROGRES -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Brand & Judul -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-hanbok-indigo to-coral-500 flex items-center justify-center text-white font-kr font-black text-xl shadow-md">
+                            한
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-lg sm:text-xl font-extrabold text-navy-900 tracking-tight leading-none">
+                                    K-Drama Fluency
+                                </h1>
+                                <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-rose-100 text-coral-600 rounded-full">
+                                    Nol → Tanpa Sub
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">Belajar Bahasa Korea dari Nol Sampai Tanpa Subtitle</p>
+                        </div>
+                    </div>
+
+                    <!-- Status Audio TTS Badge (Mobile) -->
+                    <button onclick="testKoreanAudio()" title="Tes Suara Korea" class="md:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-navy-800 text-xs font-semibold active:scale-95 transition">
+                        <i class="fa-solid fa-volume-high text-coral-500"></i>
+                        <span>Tes Audio</span>
+                    </button>
+                </div>
+
+                <!-- Dashboard Progres & XP -->
+                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3.5 bg-cream px-3.5 py-2 rounded-2xl border border-slate-200/80">
+                    <div class="flex-1 min-w-[135px] sm:min-w-[175px]">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <span id="user-level-title" class="font-bold text-hanbok-indigo">Lv.1 Penonton Pemula</span>
+                            <span id="xp-display" class="font-extrabold text-coral-600">0 XP</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="global-progress-bar" class="h-full bg-gradient-to-r from-hanbok-indigo via-coral-500 to-amber-400 rounded-full transition-all duration-500" style="width: 5%"></div>
+                        </div>
+                    </div>
+
+                    <div class="h-7 w-[1px] bg-slate-200 hidden sm:block"></div>
+
+                    <!-- Kontrol Kecepatan Audio Global -->
+                    <div class="flex items-center gap-1 bg-white px-2 py-1 rounded-xl border border-slate-200 text-[11px] font-bold" title="Kecepatan Suara Pelafalan Korea">
+                        <i class="fa-solid fa-gauge-high text-hanbok-indigo mr-0.5"></i>
+                        <button onclick="setGlobalSpeed(0.7)" id="speed-btn-0.7" class="px-1.5 py-0.5 rounded-lg transition">0.7x</button>
+                        <button onclick="setGlobalSpeed(1.0)" id="speed-btn-1.0" class="px-1.5 py-0.5 rounded-lg transition">1.0x</button>
+                        <button onclick="setGlobalSpeed(1.2)" id="speed-btn-1.2" class="px-1.5 py-0.5 rounded-lg transition">1.2x</button>
+                    </div>
+
+                    <!-- Tombol Tes Audio Desktop -->
+                    <button onclick="testKoreanAudio()" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-navy-800 shadow-sm transition" title="Cek dukungan pelafalan bahasa Korea">
+                        <i class="fa-solid fa-volume-high text-coral-500"></i>
+                        <span id="tts-status-label">Audio KR</span>
+                    </button>
+
+                    <!-- Tombol Reset -->
+                    <button onclick="openResetModal()" class="p-2 rounded-xl text-slate-400 hover:text-coral-600 hover:bg-rose-50 transition" title="Reset Progres Belajar">
+                        <i class="fa-solid fa-rotate-left text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Banner Peringatan Fallback TTS (Muncul otomatis jika browser tidak memiliki suara ko-KR) -->
+            <div id="tts-fallback-banner" class="hidden mt-2.5 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-amber-500 text-sm"></i>
+                    <span>Browser Anda belum mengaktifkan paket suara <strong>Bahasa Korea (ko-KR)</strong>. Gunakan panduan <strong>Cara Baca Indonesia</strong> yang tersedia di setiap kartu sebagai panduan pelafalan!</span>
+                </div>
+                <button onclick="document.getElementById('tts-fallback-banner').classList.add('hidden')" class="text-amber-600 hover:text-amber-900 font-bold px-2">✕</button>
+            </div>
+        </div>
+
+        <!-- NAVIGASI 5 FASE BELAJAR -->
+        <nav class="bg-white border-t border-slate-100">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6">
+                <div id="phase-nav" class="flex items-center gap-2 py-2.5 overflow-x-auto no-scrollbar">
+                    <!-- Tab dirender dinamis lewat JS -->
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-20">
+        <!-- Area Konten Fase Aktif -->
+        <div id="stage-container" class="animate-pop"></div>
+    </main>
+
+    <!-- FOOTER RINGKAS -->
+    <footer class="border-t border-slate-200/80 bg-white py-6 text-center text-xs text-slate-500">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p><strong>K-Drama Fluency</strong> • Kurikulum Mandiri dari Nol Sampai Paham Drakor Tanpa Subtitle</p>
+            <p class="text-slate-400">Tips: Klik ikon <i class="fa-solid fa-volume-high text-coral-500"></i> di setiap kata untuk melatih pendengaran telinga Anda.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT UTAMA (DATA KURIKULUM, STATE, AUDIO TTS, DAN INTERAKSI) -->
+    <script>
+        // ==========================================
+        // 1. DATA KURIKULUM LENGKAP (5 TAHAP)
+        // ==========================================
+
+        const STAGES_META = [
+            { id: 1, short: "Tahap 1", title: "Fondasi Hangeul & Bunyi", subtitle: "Baca & Batchim", icon: "fa-font" },
+            { id: 2, short: "Tahap 2", title: "Bank Kosakata (84+)", subtitle: "6 Kategori Drakor", icon: "fa-layer-group" },
+            { id: 3, short: "Tahap 3", title: "Tata Bahasa (10 Modul)", subtitle: "Nuansa & Kalimat", icon: "fa-comments" },
+            { id: 4, short: "Tahap 4", title: "8 Adegan Drakor", subtitle: "3 Mode Subtitle", icon: "fa-clapperboard" },
+            { id: 5, short: "Tahap 5", title: "Shadowing & Ujian", subtitle: "Tanpa Subtitle", icon: "fa-trophy" }
+        ];
+
+        // TAHAP 1: DATA HANGEUL LENGKAP (10 Vokal Dasar, 11 Vokal Gabungan, 14 Konsonan Dasar, 5 Konsonan Ganda, + Aturan Batchim)
+        const HANGEUL_DATA = {
+            basicVowels: [
+                { char: 'ㅏ', rom: 'a', indo: 'a (seperti "apa")', example: '아빠 (Appa)', meaning: 'Ayah' },
+                { char: 'ㅑ', rom: 'ya', indo: 'ya (seperti "yakin")', example: '야! (Ya!)', meaning: 'Hei! (kasual)' },
+                { char: 'ㅓ', rom: 'eo', indo: 'o terbuka (mulut bulat lebar, bunyi "o" di "orang")', example: '어머니 (Eomeoni)', meaning: 'Ibu' },
+                { char: 'ㅕ', rom: 'yeo', indo: 'yo terbuka', example: '여보세요 (Yeoboseyo)', meaning: 'Halo (di telepon)' },
+                { char: 'ㅗ', rom: 'o', indo: 'o bulat (monyong ke depan, seperti "toko")', example: '오빠 (Oppa)', meaning: 'Kakak laki-laki (oleh pr)' },
+                { char: 'ㅛ', rom: 'yo', indo: 'yo bulat', example: '요리 (Yori)', meaning: 'Masakan' },
+                { char: 'ㅜ', rom: 'u', indo: 'u (seperti "buku")', example: '우리 (Uri)', meaning: 'Kita / Kami' },
+                { char: 'ㅠ', rom: 'yu', indo: 'yu (seperti "yuyu")', example: '우유 (Uyu)', meaning: 'Susu' },
+                { char: 'ㅡ', rom: 'eu', indo: 'e pepet (seperti "e" di "emas", bibir ditarik datar)', example: '드라마 (Deurama)', meaning: 'Drama' },
+                { char: 'ㅣ', rom: 'i', indo: 'i (seperti "ibu")', example: '이름 (Ireum)', meaning: 'Nama' }
+            ],
+            compoundVowels: [
+                { char: 'ㅐ', rom: 'ae', indo: 'e (seperti "enak")', example: '사랑해 (Saranghae)', meaning: 'Aku cinta kamu' },
+                { char: 'ㅒ', rom: 'yae', indo: 'ye (seperti "yes")', example: '얘기 (Yaegi)', meaning: 'Cerita / Obrolan' },
+                { char: 'ㅔ', rom: 'e', indo: 'e (bunyi mirip ㅐ di Korea modern)', example: '네 (Ne)', meaning: 'Ya / Iya' },
+                { char: 'ㅖ', rom: 'ye', indo: 'ye (seperti "yakin" + e)', example: '예쁘다 (Yeppeuda)', meaning: 'Cantik' },
+                { char: 'ㅘ', rom: 'wa', indo: 'wa (오 + ㅏ)', example: '와! (Wa!)', meaning: 'Wah!' },
+                { char: 'ㅙ', rom: 'wae', indo: 'we (오 + ㅐ)', example: '왜요? (Waeyo?)', meaning: 'Kenapa? (sopan)' },
+                { char: 'ㅚ', rom: 'oe / we', indo: 'we (seperti "web")', example: '외국인 (Oegugin)', meaning: 'Orang asing' },
+                { char: 'ㅝ', rom: 'wo', indo: 'wo (ㅜ + ㅓ)', example: '고마워 (Gomawo)', meaning: 'Makasih' },
+                { char: 'ㅞ', rom: 'we', indo: 'we (ㅜ + ㅔ)', example: '웨딩 (Weding)', meaning: 'Pernikahan' },
+                { char: 'ㅟ', rom: 'wi', indo: 'wi (ㅜ + ㅣ)', example: '위험해 (Wiheomhae)', meaning: 'Berbahaya!' },
+                { char: 'ㅢ', rom: 'ui / eui', indo: 'eui (ㅡ + ㅣ cepat)', example: '의사 (Uisa)', meaning: 'Dokter' }
+            ],
+            basicConsonants: [
+                { char: 'ㄱ', rom: 'g / k', indo: 'g ringan di awal, k di akhir', example: '가자 (Gaja)', meaning: 'Ayo pergi!' },
+                { char: 'ㄴ', rom: 'n', indo: 'n (seperti "nama")', example: '나 (Na)', meaning: 'Aku (kasual)' },
+                { char: 'ㄷ', rom: 'd / t', indo: 'd ringan di awal, t di akhir', example: '대박 (Daebak)', meaning: 'Luar biasa!' },
+                { char: 'ㄹ', rom: 'r / l', indo: 'r di awal vokal, l di akhir suku kata', example: '라면 (Ramyeon)', meaning: 'Mi instan Korea' },
+                { char: 'ㅁ', rom: 'm', indo: 'm (seperti "makan")', example: '뭐? (Mwo?)', meaning: 'Apa?' },
+                { char: 'ㅂ', rom: 'b / p', indo: 'b ringan di awal, p di akhir', example: '밥 (Bap)', meaning: 'Nasi / Makanan' },
+                { char: 'ㅅ', rom: 's', indo: 's (menjadi "sy" jika bertemu ㅣ/ㅑ/ㅕ/ㅛ/ㅠ)', example: '사람 (Saram)', meaning: 'Orang' },
+                { char: 'ㅇ', rom: 'silent / ng', indo: 'Tanpa bunyi di awal suku kata, "ng" di akhir', example: '안녕 (Annyeong)', meaning: 'Hai / Halo' },
+                { char: 'ㅈ', rom: 'j', indo: 'j ringan (seperti "jalan")', example: '진짜 (Jinjja)', meaning: 'Sungguh / Beneran' },
+                { char: 'ㅊ', rom: 'ch', indo: 'ch berhembus kuat', example: '친구 (Chingu)', meaning: 'Teman' },
+                { char: 'ㅋ', rom: 'k', indo: 'k berhembus kuat (aspirasi)', example: '커피 (Keopi)', meaning: 'Kopi' },
+                { char: 'ㅌ', rom: 't', indo: 't berhembus kuat', example: '타다 (Tada)', meaning: 'Naik (kendaraan)' },
+                { char: 'ㅍ', rom: 'p', indo: 'p berhembus kuat', example: '피곤해 (Pigonhae)', meaning: 'Capek / Lelah' },
+                { char: 'ㅎ', rom: 'h', indo: 'h (seperti "hari")', example: '하늘 (Haneul)', meaning: 'Langit' }
+            ],
+            doubleConsonants: [
+                { char: 'ㄲ', rom: 'kk', indo: 'k ditekan tegas tanpa angin (seperti "k" di "kaka")', example: '꿈 (Kkum)', meaning: 'Mimpi' },
+                { char: 'ㄸ', rom: 'tt', indo: 't ditekan tegas', example: '떡볶이 (Tteokbokki)', meaning: 'Kue beras pedas' },
+                { char: 'ㅃ', rom: 'pp', indo: 'p ditekan tegas', example: '빨리 (Ppalli)', meaning: 'Cepat!' },
+                { char: 'ㅆ', rom: 'ss', indo: 's tajam mendesis', example: '싸우다 (Ssauda)', meaning: 'Bertengkar' },
+                { char: 'ㅉ', rom: 'jj', indo: 'c/j ditekan tegas', example: '짜증나 (Jjajeungna)', meaning: 'Menyebalkan / Kesal' }
+            ]
+        };
+
+        // ATURAN BATCHIM & PERUBAHAN BUNYI (PRONUNCIATION RULES)
+        const PRONUNCIATION_RULES = [
+            {
+                id: 'batchim_stop',
+                title: '1. Batchim (받침) Konsonan Akhir',
+                badge: 'Dasar Wajib',
+                desc: 'Konsonan di posisi paling bawah blok suku kata disebut Batchim. Semua konsonan akhir hanya menghasilkan 7 bunyi dasar (k, n, t, l, m, p, ng) dan ditahan tanpa letupan.',
+                examples: [
+                    { kr: '밥', pron: '[밥 / Bap]', mean: 'Nasi / Makan', note: 'ㅂ di bawah dibaca "p" tertahan (bibir menutup).' },
+                    { kr: '옷', pron: '[옫 / Ot]', mean: 'Baju / Pakaian', note: 'ㅅ di akhir suku kata berubah menjadi bunyi "t" tertahan.' },
+                    { kr: '사랑', pron: '[사랑 / Sarang]', mean: 'Cinta', note: 'ㅇ di posisi bawah (Batchim) dibaca "ng".' }
+                ]
+            },
+            {
+                id: 'yeoneum',
+                title: '2. Yeoneum (연음) — Penyambungan Bunyi',
+                badge: 'Paling Sering di Drakor!',
+                desc: 'Jika Batchim bertemu suku kata berikutnya yang diawali huruf bisu "ㅇ", bunyi Batchim langsung berpindah menggantikan posisi "ㅇ". Inilah alasan ucapan aktor terdengar menyambung!',
+                examples: [
+                    { kr: '먹어요', pron: '[머거요 / Meogeoyo]', mean: 'Makan (sopan)', note: 'ㄱ pada 먹 berpindah ke 어 menjadi 거 → Meo-geo-yo.' },
+                    { kr: '한국어', pron: '[한구거 / Hangugeo]', mean: 'Bahasa Korea', note: 'ㄱ pada 국 berpindah ke 어 menjadi 거 → Han-gu-geo.' },
+                    { kr: '있어요', pron: '[이써요 / Isseoyo]', mean: 'Ada / Punya', note: 'ㅆ pada 있 berpindah ke 어 menjadi 써 → I-sseo-yo.' }
+                ]
+            },
+            {
+                id: 'nasalization',
+                title: '3. Nasalisasi (비음화) — Bunyi Sengau',
+                badge: 'Rahasia Pelafalan Alami',
+                desc: 'Konsonan akhir ㄱ, ㄷ, ㅂ jika bertemu konsonan sengau ㄴ atau ㅁ akan berubah menjadi bunyi sengau (ㅇ/ng, ㄴ/n, ㅁ/m) agar lidah lebih mudah mengucapkannya.',
+                examples: [
+                    { kr: '감사합니다', pron: '[감사함니다 / Gamsahamnida]', mean: 'Terima kasih (formal)', note: 'ㅂ bertemu ㄴ berubah menjadi ㅁ (m) → Ham-ni-da!' },
+                    { kr: '입니다', pron: '[임니다 / Imnida]', mean: 'Adalah (formal)', note: 'ㅂ bertemu ㄴ berubah menjadi ㅁ → Im-ni-da.' },
+                    { kr: '작년', pron: '[장년 / Jangnyeon]', mean: 'Tahun lalu', note: 'ㄱ bertemu ㄴ berubah menjadi ㅇ (ng) → Jang-nyeon.' }
+                ]
+            },
+            {
+                id: 'palatalization',
+                title: '4. Palatalisasi & Aspirasi (구개음화/격음화)',
+                badge: 'Perubahan Khusus',
+                desc: 'Huruf ㄷ/ㅌ di akhir yang bertemu 이 berubah menjadi 지/치 (ji/chi), dan huruf ㅎ yang bertemu ㄱ/ㄷ/ㅈ melebur menjadi bunyi berhembus kuat (ㅋ/ㅌ/ㅊ).',
+                examples: [
+                    { kr: '같이', pron: '[가치 / Gachi]', mean: 'Bersama', note: 'ㅌ bertemu 이 dibaca "chi" → Ga-chi (bukan gat-i).' },
+                    { kr: '어떻게', pron: '[어떠케 / Eotteoke]', mean: 'Bagaimana', note: 'ㅎ bertemu ㄱ melebur menjadi ㅋ (k kuat) → Eo-tteo-ke.' },
+                    { kr: '좋아해요', pron: '[조아해요 / Joahaeyo]', mean: 'Suka', note: 'ㅎ di tengah di antara vokal melemah/hilang → Jo-a-hae-yo.' }
+                ]
+            }
+        ];
+
+        // 16 SOAL KUIS HANGEUL, BATCHIM & PENYAMBUNGAN BUNYI
+        const HANGEUL_QUIZ = [
+            { q: "Huruf vokal manakah yang dibaca 'o' bulat (seperti pada kata 'Oppa')?", options: ["ㅏ", "ㅓ", "ㅗ", "ㅜ"], answer: 2, exp: "ㅗ dibaca 'o' bulat (오빠 = Oppa), sedangkan ㅓ dibaca 'eo' (mulut terbuka)." },
+            { q: "Jika huruf 'ㅇ' berada di AWAL suku kata seperti pada '아' atau '오', bagaimana cara membacanya?", options: ["Dibaca 'ng'", "Tidak berbunyi (mengikuti vokal)", "Dibaca 'h'", "Dibaca 'g'"], answer: 1, exp: "Huruf ㅇ adalah konsonan bisu jika di awal suku kata, sehingga '아' cukup dibaca 'a'." },
+            { q: "Bagaimana cara membaca kata '가자' yang sering muncul saat tokoh drakor mengajak pergi?", options: ["Nara", "Gaja", "Maja", "Bada"], answer: 1, exp: "ㄱ (g) + ㅏ (a) = 가 (ga), dan ㅈ (j) + ㅏ (a) = 자 (ja). Jadi 가자 = Gaja (Ayo pergi)!" },
+            { q: "Manakah huruf konsonan ganda yang digunakan di awal kata '빨리' (Ppalli - Cepat)?", options: ["ㅂ", "ㅍ", "ㅃ", "ㅁ"], answer: 2, exp: "ㅃ (ssang-bieup) dibaca 'pp' tegas tanpa hembusan angin: 빨리 (Ppalli)." },
+            { q: "Kata '진짜' (Beneran / Sungguh) terdiri dari huruf-huruf apa saja?", options: ["ㅈ + ㅣ + ㄴ dan ㅉ + ㅏ", "ㅊ + ㅣ + ㄴ dan ㅈ + ㅏ", "ㅅ + ㅣ + ㄴ dan ㅆ + ㅏ", "ㄱ + ㅣ + ㄴ dan ㄲ + ㅏ"], answer: 0, exp: "진 (j-i-n) + 짜 (jj-a) = 진짜 (Jinjja)." },
+            { q: "Huruf vokal 'ㅡ' (seperti pada kata 드라마 / Deurama) diucapkan dengan posisi mulut...", options: ["Monyong bulat ke depan", "Mulut terbuka lebar ke bawah", "Bibir ditarik datar seperti tersenyum tipis (e pepet)", "Lidah menyentuh langit-langit"], answer: 2, exp: "ㅡ diucapkan dengan bibir datar (seperti huruf 'e' pada kata 'emas')." },
+            { q: "Bagaimana bunyi huruf 'ㄹ' jika berada di posisi Batchim (akhir suku kata) seperti pada '물' (air)?", options: ["Mul (bunyi L)", "Mur (bunyi R)", "Mun (bunyi N)", "Muk (bunyi K)"], answer: 0, exp: "ㄹ di akhir suku kata dibaca 'L' (물 = Mul), sedangkan di awal vokal dibaca 'R' (라면 = Ramyeon)." },
+            { q: "Berdasarkan aturan penyambungan bunyi (Yeoneum), bagaimana pelafalan alami kata '먹어요' (Makan)?", options: ["Meok-eo-yo (terputus)", "Meo-geo-yo [머거요]", "Meo-keo-yo [머커요]", "Meong-eo-yo [멍어요]"], answer: 1, exp: "Batchim ㄱ berpindah menggantikan ㅇ pada 어 sehingga terdengar menyambung: 머거요 (Meogeoyo)." },
+            { q: "Mengapa kata '감사합니다' (Terima kasih) terdengar seperti 'Gamsahamnida' dan bukan 'Gamsahabnida'?", options: ["Karena kesalahan cetak", "Aturan Nasalisasi: ㅂ bertemu ㄴ berubah menjadi ㅁ (m)", "Huruf ㅂ selalu dibaca m", "Karena diucapkan cepat saja"], answer: 1, exp: "Aturan Nasalisasi mengubah konsonan akhir ㅂ menjadi ㅁ (m) saat bertemu ㄴ: [감사함니다]." },
+            { q: "Bagaimana cara membaca kata '같이' (Bersama) yang sering diucapkan aktor drakor: '같이 가자!'?", options: ["Gat-i", "Gachi [가치]", "Gasi [가시]", "Gaji [가지]"], answer: 1, exp: "Aturan Palatalisasi: Batchim ㅌ yang bertemu 이 berubah bunyi menjadi 'chi' → 같이 [가치 / Gachi]." },
+            { q: "Kata '한국어' (Bahasa Korea) jika dilafalkan sesuai aturan Yeoneum terdengar seperti...", options: ["Han-guk-eo", "Han-gu-geo [한구거]", "Han-gung-eo [한궁어]", "Han-ku-keo [한쿠커]"], answer: 1, exp: "ㄱ pada 국 menyambung ke 어 menjadi 거 → [한구거 / Hangugeo]." },
+            { q: "Huruf 'ㅅ' akan berubah bunyi menjadi seperti 'sy' (sh) apabila bertemu dengan vokal...", options: ["ㅏ, ㅓ, ㅗ, ㅜ", "ㅣ, ㅑ, ㅕ, ㅛ, ㅠ", "ㅡ, ㅐ, ㅔ", "ㅘ, ㅝ, ㅚ"], answer: 1, exp: "ㅅ bertemu ㅣ atau vokal berawalan y (ㅑ,ㅕ,ㅛ,ㅠ) berbunyi 'sy', contoh: 시간 (Syigan = waktu)." },
+            { q: "Bagaimana pelafalan kata '어떻게' (Bagaimana / Gimana dong)?", options: ["Eo-tteoh-ge", "Eo-tteo-ke [어떠케]", "Eo-tteo-he [어떠헤]", "Eo-tteong-ge [어떤게]"], answer: 1, exp: "Batchim ㅎ bertemu ㄱ melebur menjadi bunyi aspirasi ㅋ (k kuat) → [어떠케 / Eotteoke]." },
+            { q: "Huruf vokal gabungan 'ㅝ' (seperti pada '고마워' / Gomawo) merupakan gabungan dari...", options: ["ㅗ + ㅏ", "ㅜ + ㅓ", "ㅗ + ㅓ", "ㅜ + ㅏ"], answer: 1, exp: "ㅜ (u) + ㅓ (eo) bergabung menjadi ㅝ (wo)." },
+            { q: "Pada kata '옷' (Baju), huruf 'ㅅ' berada di posisi Batchim (akhir). Bunyi apa yang dihasilkan?", options: ["S mendesis (Os)", "T tertahan [옫 / Ot]", "K tertahan (Ok)", "P tertahan (Op)"], answer: 1, exp: "Semua konsonan ㄷ, ㅌ, ㅅ, ㅆ, ㅈ, ㅊ, ㅎ di posisi Batchim menghasilkan bunyi 't' tertahan [옫 / Ot]." },
+            { q: "Manakah tulisan Hangeul yang benar untuk kata 'Ramyeon' (Mi instan Korea)?", options: ["라명", "라면", "나면", "라묜"], answer: 1, exp: "라 (ra) + 면 (myeon) = 라면 (Ramyeon)." }
+        ];
+
+        // TAHAP 2: BANK KOSAKATA WAJIB DRAKOR (84 ITEMS ACROSS 6 CATEGORIES)
+        const VOCAB_CATEGORIES = [
+            { id: 'sapaan', label: '1. Panggilan & Relasi', icon: 'fa-users' },
+            { id: 'emosi', label: '2. Emosi & Reaksi Ikonik', icon: 'fa-face-surprise' },
+            { id: 'aksi', label: '3. Kata Kerja Sehari-hari', icon: 'fa-person-walking' },
+            { id: 'sifat', label: '4. Kata Sifat & Ekspresi', icon: 'fa-sparkles' },
+            { id: 'konflik', label: '5. Romansa, Kantor & Hukum', icon: 'fa-masks-theater' },
+            { id: 'angka', label: '6. Angka Korea & Waktu', icon: 'fa-clock' }
+        ];
+
+        const VOCAB_CARDS = [
+            // 1. PANGGILAN & RELASI (14 items)
+            { id: 'v1', cat: 'sapaan', kr: '오빠', rom: 'Oppa', idMean: 'Kakak laki-laki (panggilan dari perempuan)', note: 'Dipakai adik perempuan ke kakak kandung atau ke pacar/pria lebih tua yang akrab.' },
+            { id: 'v2', cat: 'sapaan', kr: '언니', rom: 'Unnie', idMean: 'Kakak perempuan (panggilan dari perempuan)', note: 'Sapaan akrab antar perempuan kepada yang usianya lebih tua.' },
+            { id: 'v3', cat: 'sapaan', kr: '형', rom: 'Hyung', idMean: 'Kakak laki-laki (panggilan dari laki-laki)', note: 'Dipakai pria ke kakak kandung atau senior/teman pria yang lebih tua.' },
+            { id: 'v4', cat: 'sapaan', kr: '누나', rom: 'Noona', idMean: 'Kakak perempuan (panggilan dari laki-laki)', note: 'Sangat ikonik di drakor bertema "Noona Romance"!' },
+            { id: 'v5', cat: 'sapaan', kr: '선배', rom: 'Sunbae', idMean: 'Senior (kampus/kantor/sekolah)', note: 'Sapaan hormat kepada kakak tingkat atau rekan kerja yang masuk lebih dulu.' },
+            { id: 'v6', cat: 'sapaan', kr: '후배', rom: 'Hubae', idMean: 'Junior / Adik tingkat', note: 'Kebalikan dari Sunbae, dipakai senior memanggil juniornya.' },
+            { id: 'v7', cat: 'sapaan', kr: '사장님', rom: 'Sajangnim', idMean: 'Presdir / Bos / Pemilik toko', note: 'Dipakai untuk CEO perusahaan maupun pemilik restoran/kedai.' },
+            { id: 'v8', cat: 'sapaan', kr: '아저씨', rom: 'Ajusshi', idMean: 'Paman / Om (Pria dewasa paruh baya)', note: 'Panggilan umum untuk pria dewasa paruh baya yang tidak dikenal.' },
+            { id: 'v9', cat: 'sapaan', kr: '아줌마', rom: 'Ajumma', idMean: 'Bibi / Tante (Wanita paruh baya)', note: 'Jika di kedai makan, lebih sopan memanggil 이모님 (Imonim).' },
+            { id: 'v10', cat: 'sapaan', kr: '친구', rom: 'Chingu', idMean: 'Teman (sebaya)', note: 'Di Korea, "Chingu" biasanya merujuk pada teman yang lahir di tahun yang sama.' },
+            { id: 'v11', cat: 'sapaan', kr: '여보', rom: 'Yeobo', idMean: 'Sayang (khusus pasangan suami-istri)', note: 'Panggilan khas pasangan yang sudah menikah di drakor keluarga.' },
+            { id: 'v12', cat: 'sapaan', kr: '자기야', rom: 'Jagiya', idMean: 'Sayang (pasangan pacaran/menikah)', note: 'Sapaan romantis/manja antar kekasih.' },
+            { id: 'v13', cat: 'sapaan', kr: '엄마 / 아빠', rom: 'Eomma / Appa', idMean: 'Ibu / Ayah (kasual akrab)', note: 'Bentuk formalnya adalah 어머니 (Eomeoni) dan 아버지 (Abeoji).' },
+            { id: 'v14', cat: 'sapaan', kr: '할머니 / 할아버지', rom: 'Halmeoni / Harabeoji', idMean: 'Nenek / Kakek', note: 'Sering muncul di drakor keluarga atau sapaan hormat ke lansia.' },
+
+            // 2. EMOSI & REAKSI IKONIK (14 items)
+            { id: 'v15', cat: 'emosi', kr: '대박!', rom: 'Daebak!', idMean: 'Luar biasa! / Gila keren banget!', note: 'Ekspresi kagum atau terkejut melihat sesuatu yang tidak disangka.' },
+            { id: 'v16', cat: 'emosi', kr: '진짜?', rom: 'Jinjja?', idMean: 'Beneran? / Serius?', note: 'Bisa menjadi pertanyaan (진짜?) atau penegasan (진짜! = Beneran nih!).' },
+            { id: 'v17', cat: 'emosi', kr: '아이고...', rom: 'Aigoo...', idMean: 'Aduh... / Ya ampun...', note: 'Dipakai saat lelah, kaget, gemas, atau mengeluh.' },
+            { id: 'v18', cat: 'emosi', kr: '헐!', rom: 'Heol!', idMean: 'Astaga! / Masa sih?!', note: 'Bahasa gaul anak muda saat kehabisan kata-kata karena terkejut.' },
+            { id: 'v19', cat: 'emosi', kr: '미쳤어?', rom: 'Michyeosseo?', idMean: 'Kamu gila ya?!', note: 'Bentuk kasual saat karakter drakor marah atau tidak percaya.' },
+            { id: 'v20', cat: 'emosi', kr: '어떡해!', rom: 'Eotteokhae!', idMean: 'Bagaimana ini! / Gimana dong!', note: 'Ekspresi panik saat menghadapi situasi darurat.' },
+            { id: 'v21', cat: 'emosi', kr: '하지 마!', rom: 'Haji ma!', idMean: 'Jangan lakukan itu! / Jangan!', note: 'Bentuk sopan: 하지 마세요 (Haji maseyo).' },
+            { id: 'v22', cat: 'emosi', kr: '괜찮아', rom: 'Gwaenchana', idMean: 'Tidak apa-apa / Kamu baik-baik saja?', note: 'Bisa jadi pernyataan ("Aku gak apa-apa") atau tanya ("괜찮아?").' },
+            { id: 'v23', cat: 'emosi', kr: '보고 싶어', rom: 'Bogo sipeo', idMean: 'Aku kangen kamu', note: 'Secara harfiah berarti "ingin melihat", ungkapan rindu paling populer.' },
+            { id: 'v24', cat: 'emosi', kr: '사랑해', rom: 'Saranghae', idMean: 'Aku cinta kamu', note: 'Sopan: 사랑해요 (Saranghaeyo). Formal: 사랑합니다 (Saranghamnida).' },
+            { id: 'v25', cat: 'emosi', kr: '싫어!', rom: 'Sireo!', idMean: 'Gak mau! / Benci!', note: 'Sopan: 싫어요 (Sireoyo). Kebalikan dari 좋아 (Suka/Mau).' },
+            { id: 'v26', cat: 'emosi', kr: '고마워', rom: 'Gomawo', idMean: 'Makasih ya', note: 'Sopan: 고마워요 (Gomawoyo) atau 감사합니다 (Gamsahamnida).' },
+            { id: 'v27', cat: 'emosi', kr: '미안해', rom: 'Mianhae', idMean: 'Maaf ya', note: 'Sopan: 미안해요 (Mianhaeyo) atau 죄송합니다 (Joesonghamnida).' },
+            { id: 'v28', cat: 'emosi', kr: '설마...', rom: 'Seolma...', idMean: 'Jangan-jangan... / Masa iya...', note: 'Diucapkan saat tokoh mulai curiga pada sesuatu yang buruk/mengejutkan.' },
+
+            // 3. KATA KERJA SEHARI-HARI (14 items)
+            { id: 'v29', cat: 'aksi', kr: '먹다 / 먹어요', rom: 'Meokda / Meogeoyo', idMean: 'Makan', note: 'Ajakan kasual: 먹자! (Meokja! = Ayo makan!).' },
+            { id: 'v30', cat: 'aksi', kr: '가다 / 가요', rom: 'Gada / Gayo', idMean: 'Pergi', note: 'Ajakan kasual: 가자! (Gaja! = Ayo pergi!). Larangan: 가지 마 (Jangan pergi).' },
+            { id: 'v31', cat: 'aksi', kr: '오다 / 와요', rom: 'Oda / Wayo', idMean: 'Datang', note: 'Perintah kasual: 이리 와! (Iri wa! = Sini datang!).' },
+            { id: 'v32', cat: 'aksi', kr: '자다 / 자요', rom: 'Jada / Jayo', idMean: 'Tidur', note: 'Ucapan selamat tidur kasual: 잘 자! (Jal ja!).' },
+            { id: 'v33', cat: 'aksi', kr: '보다 / 봐요', rom: 'Boda / Bwayo', idMean: 'Melihat / Menonton', note: 'Contoh: 드라마 봐요 (Menonton drama). 내일 봐 (Sampai jumpa besok).' },
+            { id: 'v34', cat: 'aksi', kr: '듣다 / 들어요', rom: 'Deutda / Deureoyo', idMean: 'Mendengar', note: 'Sering terdengar: 내 말 좀 들어봐 (Coba dengarkan omonganku).' },
+            { id: 'v35', cat: 'aksi', kr: '말하다 / 말해요', rom: 'Malhada / Malhaeyo', idMean: 'Berbicara / Mengatakan', note: 'Contoh: 말해 봐 (Coba katakan!).' },
+            { id: 'v36', cat: 'aksi', kr: '알다 / 알아요', rom: 'Alda / Arayo', idMean: 'Tahu / Mengerti', note: '알았어! (Arasseo! = Oke, aku mengerti!).' },
+            { id: 'v37', cat: 'aksi', kr: '모르다 / 몰라요', rom: 'Moreuda / Mollayo', idMean: 'Tidak tahu', note: '몰라! (Molla! = Gak tahu ah!).' },
+            { id: 'v38', cat: 'aksi', kr: '좋아하다', rom: 'Johahada', idMean: 'Menyukai', note: 'Kalimat pengakuan cinta klasik: 너를 좋아해 (Aku suka kamu).' },
+            { id: 'v39', cat: 'aksi', kr: '기다리다', rom: 'Gidarida', idMean: 'Menunggu', note: '기다려! (Gidaryeo! = Tunggu!). 잠깐만 기다려 주세요 (Tunggu sebentar).' },
+            { id: 'v40', cat: 'aksi', kr: '만나다', rom: 'Mannada', idMean: 'Bertemu', note: '만나서 반가워요 (Mannaseo bangawoyo = Senang bertemu denganmu).' },
+            { id: 'v41', cat: 'aksi', kr: '울다 / 울어요', rom: 'Ulda / Ureoyo', idMean: 'Menangis', note: '울지 마 (Ulji ma = Jangan menangis).' },
+            { id: 'v42', cat: 'aksi', kr: '마시다 / 마셔요', rom: 'Masida / Masyeoyo', idMean: 'Minum', note: '커피 마실래요? (Mau minum kopi?).' },
+
+            // 4. KATA SIFAT & EKSPRESI (14 items)
+            { id: 'v43', cat: 'sifat', kr: '예쁘다 / 예뻐요', rom: 'Yeppeuda / Yeppeoyo', idMean: 'Cantik / Indah', note: 'Pujian paling sering muncul di drakor romantis: 진짜 예쁘다!' },
+            { id: 'v44', cat: 'sifat', kr: '잘생겼다', rom: 'Jalsaenggyeotda', idMean: 'Tampan / Ganteng', note: 'Bentuk sopan: 잘생겼어요 (Jalsaenggyeosseoyo).' },
+            { id: 'v45', cat: 'sifat', kr: '맛있다 / 맛있어요', rom: 'Masitda / Masisseoyo', idMean: 'Enak / Lezat', note: 'Lawan katanya: 맛없다 (Maseopda = Tidak enak).' },
+            { id: 'v46', cat: 'sifat', kr: '맵다 / 매워요', rom: 'Maepda / Maewoyo', idMean: 'Pedas', note: 'Sering muncul saat karakter makan tteokbokki atau ramyeon pedas.' },
+            { id: 'v47', cat: 'sifat', kr: '춥다 / 추워요', rom: 'Chupda / Chuwoyo', idMean: 'Dingin (cuaca)', note: 'Adegan klasik: tokoh pria memakaikan jaketnya saat wanita bilang "추워".' },
+            { id: 'v48', cat: 'sifat', kr: '덥다 / 더워요', rom: 'Deopda / Deowoyo', idMean: 'Panas (cuaca)', note: 'Untuk benda/makanan panas digunakan 뜨겁다 (Tteugeopda).' },
+            { id: 'v49', cat: 'sifat', kr: '바쁘다 / 바빠요', rom: 'Bappeuda / Bappayo', idMean: 'Sibuk', note: 'Contoh: 요즘 많이 바빠요? (Akhir-akhir ini sibuk banget ya?).' },
+            { id: 'v50', cat: 'sifat', kr: '피곤하다 / 피곤해요', rom: 'Pigonhada / Pigonhaeyo', idMean: 'Lelah / Capek', note: 'Sering diucapkan karakter pekerja kantoran saat pulang lembur.' },
+            { id: 'v51', cat: 'sifat', kr: '행복하다 / 행복해요', rom: 'Haengbokhada / Haengbokhaeyo', idMean: 'Bahagia', note: '행복해! (Aku bahagia!).' },
+            { id: 'v52', cat: 'sifat', kr: '슬프다 / 슬퍼요', rom: 'Seulpeuda / Seulpeoyo', idMean: 'Sedih', note: '슬퍼하지 마 (Jangan bersedih).' },
+            { id: 'v53', cat: 'sifat', kr: '무섭다 / 무서워요', rom: 'Museopda / Museowoyo', idMean: 'Takut / Menyeramkan', note: 'Wajib ada di drakor horor, thriller, atau adegan malam gelap.' },
+            { id: 'v54', cat: 'sifat', kr: '멋있다 / 멋있어요', rom: 'Meositda / Meosisseoyo', idMean: 'Keren / Gagah', note: 'Bisa dipakai memuji penampilan maupun sikap heroik seseorang.' },
+            { id: 'v55', cat: 'sifat', kr: '귀엽다 / 귀여워요', rom: 'Gwiyeopda / Gwiyeowoyo', idMean: 'Lucu / Imut / Menggemaskan', note: '귀여워! (Gwiyeowo! = Imut banget!).' },
+            { id: 'v56', cat: 'sifat', kr: '힘들다 / 힘들어요', rom: 'Himdeulda / Himdeureoyo', idMean: 'Berat / Sulit / Melelahkan secara batin', note: '많이 힘들었지? (Pasti berat banget ya buatmu?).' },
+
+            // 5. KONFLIK, ROMANSA, KANTOR & HUKUM (14 items)
+            { id: 'v57', cat: 'konflik', kr: '비밀', rom: 'Bimil', idMean: 'Rahasia', note: '비밀이야 (Bimiriya = Ini rahasia ya).' },
+            { id: 'v58', cat: 'konflik', kr: '약속', rom: 'Yaksok', idMean: 'Janji', note: '약속해! (Yaksokhae! = Janji ya!) sambil mengaitkan jari kelingking.' },
+            { id: 'v59', cat: 'konflik', kr: '헤어지자', rom: 'Heeojija', idMean: 'Ayo kita putus', note: 'Dari kata dasar 헤어지다 (berpisah/putus). Kalimat paling menyakitkan di melodrama!' },
+            { id: 'v60', cat: 'konflik', kr: '복수', rom: 'Boksu', idMean: 'Balas dendam', note: 'Tema utama drakor makjang dan thriller.' },
+            { id: 'v61', cat: 'konflik', kr: '재벌', rom: 'Chaebol', idMean: 'Konglomerat / Pewaris kaya', note: '재벌 3세 (Chaebol samse = Pewaris konglomerat generasi ke-3).' },
+            { id: 'v62', cat: 'konflik', kr: '계약', rom: 'Gyeyak', idMean: 'Kontrak', note: '계약 연애 (Gyeyak yeonae = Pacaran kontrak), trope favorit romcom!' },
+            { id: 'v63', cat: 'konflik', kr: '야근', rom: 'Yageun', idMean: 'Kerja lembur', note: '오늘 또 야근이야? (Hari ini lembur lagi?).' },
+            { id: 'v64', cat: 'konflik', kr: '회식', rom: 'Hoesik', idMean: 'Makan malam bersama rekan kantor', note: 'Budaya kantor Korea makan daging panggang & minum setelah kerja.' },
+            { id: 'v65', cat: 'konflik', kr: '증거 / 증인', rom: 'Jeunggeo / Jeungin', idMean: 'Barang bukti / Saksi', note: 'Kosakata inti drakor hukum, pengadilan, dan detektif.' },
+            { id: 'v66', cat: 'konflik', kr: '범인 / 용의자', rom: 'Beomin / Yonguija', idMean: 'Pelaku kejahatan / Tersangka', note: 'Sering terdengar di ruang interogasi kepolisian.' },
+            { id: 'v67', cat: 'konflik', kr: '변호사 / 검사', rom: 'Byeonhosa / Geomsa', idMean: 'Pengacara / Jaksa', note: 'Dua profesi paling populer di drama Korea bergenre hukum.' },
+            { id: 'v68', cat: 'konflik', kr: '운명', rom: 'Unmyeong', idMean: 'Takdir', note: '이건 운명이야 (Ini adalah takdir).' },
+            { id: 'v69', cat: 'konflik', kr: '오해', rom: 'Ohae', idMean: 'Salah paham', note: '오해하지 마 (Jangan salah paham).' },
+            { id: 'v70', cat: 'konflik', kr: '전하 / 마마', rom: 'Jeonha / Mama', idMean: 'Yang Mulia Raja / Ratu (Saeguk)', note: 'Gelar kerajaan khusus drama sejarah.' },
+
+            // 6. ANGKA KOREA ASLI VS SINO-KOREA & WAKTU (14 items)
+            { id: 'v71', cat: 'angka', kr: '하나, 둘, 셋, 넷, 다섯', rom: 'Hana, Dul, Set, Net, Daseot', idMean: '1, 2, 3, 4, 5 (Angka Korea Asli)', note: 'Dipakai untuk menghitung jumlah benda/orang, umur, dan JAM (pukul).' },
+            { id: 'v72', cat: 'angka', kr: '여섯, 일곱, 여덟, 아홉, 열', rom: 'Yeoseot, Ilgop, Yeodeol, Ahop, Yeol', idMean: '6, 7, 8, 9, 10 (Angka Korea Asli)', note: 'Contoh: 한 시 (Jam 1), 두 명 (2 orang), 스무 살 (Umur 20 tahun).' },
+            { id: 'v73', cat: 'angka', kr: '일, 이, 삼, 사, 오', rom: 'Il, I, Sam, Sa, O', idMean: '1, 2, 3, 4, 5 (Angka Sino-Korea)', note: 'Dipakai untuk uang (Won), nomor telepon, tanggal, bulan, dan MENIT.' },
+            { id: 'v74', cat: 'angka', kr: '육, 칠, 팔, 구, 십', rom: 'Yuk, Chil, Pal, Gu, Sip', idMean: '6, 7, 8, 9, 10 (Angka Sino-Korea)', note: 'Contoh: 삼십 분 (30 menit), 일인분 (1 porsi makanan).' },
+            { id: 'v75', cat: 'angka', kr: '오늘', rom: 'Oneul', idMean: 'Hari ini', note: '오늘 뭐 해? (Hari ini ngapain?).' },
+            { id: 'v76', cat: 'angka', kr: '내일', rom: 'Naeil', idMean: 'Besok', note: '내일 만나자 (Besok ketemuan yuk).' },
+            { id: 'v77', cat: 'angka', kr: '어제', rom: 'Eoje', idMean: 'Kemarin', note: '어제 왜 안 왔어? (Kemarin kenapa gak datang?).' },
+            { id: 'v78', cat: 'angka', kr: '지금', rom: 'Jigeum', idMean: 'Sekarang', note: '지금 어디야? (Sekarang di mana?).' },
+            { id: 'v79', cat: 'angka', kr: '나중에', rom: 'Najunge', idMean: 'Nanti / Lain kali', note: '나중에 연락할게 (Nanti aku hubungi ya).' },
+            { id: 'v80', cat: 'angka', kr: '잠깐만', rom: 'Jamkkanman', idMean: 'Sebentar saja / Tunggu sebentar', note: 'Sangat sering diucapkan saat menahan seseorang pergi!' },
+            { id: 'v81', cat: 'angka', kr: '아침 / 점심 / 저녁', rom: 'Achim / Jeomsim / Jeonyeok', idMean: 'Pagi / Siang / Malam (atau makan pagi/siang/malam)', note: '점심 먹었어? (Sudah makan siang?).' },
+            { id: 'v82', cat: 'angka', kr: '항상 / 언제나', rom: 'Hangsang / Eonjena', idMean: 'Selalu', note: '항상 고마워 (Selalu berterima kasih / Makasih ya selalu ada).' },
+            { id: 'v83', cat: 'angka', kr: '갑자기', rom: 'Gapjagi', idMean: 'Tiba-tiba', note: '갑자기 왜 그래? (Tiba-tiba kenapa sih?).' },
+            { id: 'v84', cat: 'angka', kr: '빨리', rom: 'Ppalli', idMean: 'Cepat / Buruan', note: '빨리 와! (Cepat datang!). Budaya "Ppalli-ppalli" khas Korea.' }
+        ];
+
+        // TAHAP 3: 10 PELAJARAN TATA BAHASA LENGKAP + BANMAL VS SOPAN + SENTENCE BUILDER
+        const GRAMMAR_LESSONS = [
+            {
+                id: 'g1',
+                num: '01',
+                title: 'Struktur Kalimat S-O-K & Akhiran Dasar (-아요/-어요)',
+                formula: 'Subjek + Objek + Kata Kerja/Sifat + 아요/어요',
+                desc: 'Dalam Bahasa Korea, predikat (kata kerja/sifat) selalu berada di paling akhir kalimat. Akhiran -아요 dipakai jika vokal terakhir akar kata adalah ㅏ/ㅗ, selain itu gunakan -어요.',
+                examples: [
+                    { kr: '저는 한국 드라마를 봐요.', rom: 'Jeoneun hanguk deuramareul bwayo.', id: 'Saya menonton drama Korea.' },
+                    { kr: '오빠가 밥을 먹어요.', rom: 'Oppaga babeul meogeoyo.', id: 'Oppa sedang makan nasi.' },
+                    { kr: '이 커피는 진짜 맛있어요.', rom: 'I keopineun jinjja masisseoyo.', id: 'Kopi ini benar-benar enak.' }
+                ]
+            },
+            {
+                id: 'g2',
+                num: '02',
+                title: 'Partikel Subjek (이/가) vs Partikel Topik (은/는)',
+                formula: 'Kata Benda + 이/가 (Subjek) | 은/는 (Topik/Kontras)',
+                desc: '은/는 menekankan topik pembicaraan atau membandingkan ("Adapun saya..."). 이/가 menekankan pelaku spesifik yang melakukan aksi atau informasi baru.',
+                examples: [
+                    { kr: '저는 학생이에요.', rom: 'Jeoneun haksaengieyo.', id: 'Saya (topik) adalah mahasiswa.' },
+                    { kr: '비가 와요!', rom: 'Biga wayo!', id: 'Hujan (subjek baru) turun!' },
+                    { kr: '누가 범인이에요?', rom: 'Nuga beominieyo?', id: 'Siapa pelakunya?' }
+                ]
+            },
+            {
+                id: 'g3',
+                num: '03',
+                title: 'Partikel Objek (을/를) & Penanda Lokasi (에, 에서)',
+                formula: 'Objek + 을/를 | Tempat Tujuan + 에 | Tempat Aksi + 에서',
+                desc: '을 (setelah konsonan) dan 를 (setelah vokal) menandai objek. 에 dipakai untuk tujuan pergi/datang ("ke"), sedangkan 에서 dipakai untuk tempat terjadinya aktivitas ("di").',
+                examples: [
+                    { kr: '지금 집에 가요.', rom: 'Jigeum jibe gayo.', id: 'Sekarang saya pulang ke rumah.' },
+                    { kr: '카페에서 친구를 만나요.', rom: 'Kapeeseo chingureul mannayo.', id: 'Saya bertemu teman di kafe.' },
+                    { kr: '떡볶이를 먹고 싶어요.', rom: 'Tteokbokkireul meokgo sipeoyo.', id: 'Saya ingin makan tteokbokki.' }
+                ]
+            },
+            {
+                id: 'g4',
+                num: '04',
+                title: 'Bentuk Lampau (-았어요/-었어요) & Masa Depan (-을 거예요)',
+                formula: 'Lampau: -았/었어요 | Masa Depan/Rencana: -(으)ㄹ 거예요',
+                desc: 'Sangat penting untuk membedakan apakah tokoh drakor membicarakan kejadian masa lalu atau rencana yang akan dilakukan.',
+                examples: [
+                    { kr: '어제 그 영화를 봤어요.', rom: 'Eoje geu yeonghwareul bwasseoyo.', id: 'Kemarin saya sudah menonton film itu.' },
+                    { kr: '내일 다시 연락할 거예요.', rom: 'Naeil dasi yeollakhal geoyeyo.', id: 'Besok saya akan menghubungi lagi.' },
+                    { kr: '다 끝났어!', rom: 'Da kkeutnasseo!', id: 'Semuanya sudah berakhir! (kasual)' }
+                ]
+            },
+            {
+                id: 'g5',
+                num: '05',
+                title: 'Kalimat Negatif / Negasi (안, 못, -지 않다)',
+                formula: '안 + Kata Kerja (Tidak) | 못 + Kata Kerja (Tidak Bisa)',
+                desc: '안 berarti "tidak" (karena pilihan sendiri), sedangkan 못 berarti "tidak bisa" (karena situasi/kemampuan tidak memungkinkan).',
+                examples: [
+                    { kr: '오늘은 집에 안 가요.', rom: 'Oneureun jibe an gayo.', id: 'Hari ini saya tidak pulang ke rumah.' },
+                    { kr: '미안해, 오늘 못 가.', rom: 'Mianhae, oneul mot ga.', id: 'Maaf, hari ini aku tidak bisa pergi.' },
+                    { kr: '그 사람은 나쁘지 않아요.', rom: 'Geu sarameun nappeuji anayo.', id: 'Orang itu tidak jahat.' }
+                ]
+            },
+            {
+                id: 'g6',
+                num: '06',
+                title: 'Kalimat Tanya & Ajakan (-을까?, -자, -세요)',
+                formula: 'Ajakan Sopan: -(으)ㄹ까요? | Ajakan Kasual: -자 | Perintah Sopan: -(으)세요',
+                desc: 'Dalam drakor, perubahan dari -세요 ke -자 menandai hubungan tokoh yang semakin akrab.',
+                examples: [
+                    { kr: '우리 같이 밥 먹을까요?', rom: 'Uri gachi bap meogeulkkayo?', id: 'Bagaimana kalau kita makan bersama?' },
+                    { kr: '빨리 집에 가자!', rom: 'Ppalli jibe gaja!', id: 'Ayo cepat pulang ke rumah!' },
+                    { kr: '여기 잠시 앉으세요.', rom: 'Yeogi jamsi anjeuseyo.', id: 'Silakan duduk sebentar di sini.' }
+                ]
+            },
+            {
+                id: 'g7',
+                num: '07',
+                title: 'Kata Penghubung Populer (-고, -아서/어서, -지만, -면)',
+                formula: '-고 (dan) | -아서/어서 (karena/lalu) | -지만 (tetapi) | -(으)면 (jika)',
+                desc: 'Menghubungkan dua klausa menjadi kalimat panjang yang sering muncul dalam dialog emosional.',
+                examples: [
+                    { kr: '보고 싶어서 왔어요.', rom: 'Bogo sipeoseo wasseoyo.', id: 'Saya datang karena kangen.' },
+                    { kr: '비싸지만 진짜 맛있어요.', rom: 'Bissajiman jinjja masisseoyo.', id: 'Mahal, tetapi benar-benar enak.' },
+                    { kr: '시간 있으면 전화해.', rom: 'Sigan isseumyeon jeonhwahae.', id: 'Kalau ada waktu, telepon ya.' }
+                ]
+            },
+            {
+                id: 'g8',
+                num: '08',
+                title: 'Ekspresi Keinginan (-고 싶다) & Kemampuan (-을 수 있다/없다)',
+                formula: 'Ingin: -고 싶다 | Bisa: -(으)ㄹ 수 있다 | Tidak Bisa: -(으)ㄹ 수 없다',
+                desc: 'Sering dipakai saat karakter mengungkapkan impian, kerinduan, atau ketidakberdayaan.',
+                examples: [
+                    { kr: '한국에 가고 싶어요.', rom: 'Hanguge gago sipeoyo.', id: 'Saya ingin pergi ke Korea.' },
+                    { kr: '너를 믿을 수 없어.', rom: 'Neoreul mideul su eopseo.', id: 'Aku tidak bisa mempercayaimu.' },
+                    { kr: '할 수 있어요! 파이팅!', rom: 'Hal su isseoyo! Paiting!', id: 'Kamu pasti bisa melakukannya! Semangat!' }
+                ]
+            },
+            {
+                id: 'g9',
+                num: '09',
+                title: 'Akhiran Emosi Khas Drakor (-잖아, -거든, -는데, -네)',
+                formula: '-잖아 (kan...) | -거든 (soalnya/tahu gak) | -는데 (ngomong-ngomong/tapi) | -네 (wah ternyata)',
+                desc: 'Kunci terdengar natural seperti penutur asli Korea! Akhiran ini membawa nuansa emosi pembicara.',
+                examples: [
+                    { kr: '내가 말했잖아!', rom: 'Naega malhaetjanha!', id: 'Kan aku sudah bilang!' },
+                    { kr: '사실 나도 너 좋아하거든.', rom: 'Sasil nado neo johahageodeun.', id: 'Sebenarnya aku juga suka kamu, tahu!' },
+                    { kr: '와, 진짜 잘생겼네!', rom: 'Wa, jinjja jalsaenggyeonne!', id: 'Wah, ternyata ganteng banget ya!' }
+                ]
+            },
+            {
+                id: 'g10',
+                num: '10',
+                title: 'Honorifik Dasar (-시- / -세요 / 계시다 / 드시다)',
+                formula: 'Sisipan hormat -(으)시- + Kata Kerja Khusus Hormat',
+                desc: 'Digunakan saat membicarakan orang yang dihormati (orang tua, kakek-nenek, direktur, guru) sebagai subjek kalimat.',
+                examples: [
+                    { kr: '사장님 지금 사무실에 계세요.', rom: 'Sajangnim jigeum samusire gyeseyo.', id: 'Pak Presdir sekarang ada di kantor.' },
+                    { kr: '어머니께서 맛있게 드셨어요.', rom: 'Eomeonikkeseo masitge deusyeosseoyo.', id: 'Ibu sudah makan dengan lahap.' },
+                    { kr: '조심히 가세요!', rom: 'Josimhi gaseyo!', id: 'Hati-hati di jalan!' }
+                ]
+            }
+        ];
+
+        // 10 LATIHAN MENYUSUN KALIMAT (SENTENCE BUILDER)
+        const SENTENCE_BUILDER_EXERCISES = [
+            {
+                id: 'sb1',
+                indo: 'Saya menonton drama Korea.',
+                hint: 'Ingat urutan S - O - K (Saya + drama Korea + menonton)',
+                chunks: ['저는', '한국 드라마를', '봐요.']
+            },
+            {
+                id: 'sb2',
+                indo: 'Oppa, kenapa berdiri di sini?',
+                hint: 'Sapaan + Kata tanya + Lokasi aksi + Kata kerja',
+                chunks: ['오빠,', '왜', '여기서', '서 있어요?']
+            },
+            {
+                id: 'sb3',
+                indo: 'Saya datang karena kangen kamu.',
+                hint: 'Subjek + kangen (-아서/어서) + sudah datang',
+                chunks: ['내가', '보고 싶어서', '왔어.']
+            },
+            {
+                id: 'sb4',
+                indo: 'Hari ini saya tidak bisa pergi ke kantor.',
+                hint: 'Waktu + Tujuan + Tidak bisa (못) + Pergi',
+                chunks: ['오늘', '회사에', '못', '가요.']
+            },
+            {
+                id: 'sb5',
+                indo: 'Bagaimana kalau kita makan tteokbokki bersama?',
+                hint: 'Kita + bersama + objek + makan (-을까?)',
+                chunks: ['우리', '같이', '떡볶이를', '먹을까요?']
+            },
+            {
+                id: 'sb6',
+                indo: 'Kan aku sudah bilang jangan berbohong!',
+                hint: 'Aku + jangan berbohong + sudah bilang (-잖아)',
+                chunks: ['내가', '거짓말하지 말라고', '말했잖아!']
+            },
+            {
+                id: 'sb7',
+                indo: 'Aku tidak bisa mempercayaimu lagi.',
+                hint: 'Objek (kamu) + lagi + percaya + tidak bisa (-을 수 없어)',
+                chunks: ['너를', '더 이상', '믿을 수 없어.']
+            },
+            {
+                id: 'sb8',
+                indo: 'Pak Presdir sekarang berada di ruang rapat.',
+                hint: 'Subjek hormat + sekarang + di ruang rapat + berada (계세요)',
+                chunks: ['사장님께서', '지금', '회의실에', '계세요.']
+            },
+            {
+                id: 'sb9',
+                indo: 'Kemarin saya bertemu teman di kafe.',
+                hint: 'Waktu + di kafe (에서) + teman (을/를) + bertemu',
+                chunks: ['어제', '카페에서', '친구를', '만났어요.']
+            },
+            {
+                id: 'sb10',
+                indo: 'Jangan pergi, tetaplah bersamaku.',
+                hint: 'Jangan pergi + denganku + bersama + tetaplah',
+                chunks: ['가지 마,', '나랑', '같이', '있어 줘.']
+            }
+        ];
+
+        // TAHAP 4: 8 SIMULASI ADEGAN DRAKOR MULTI-GENRE
+        const SCENES_DATA = [
+            {
+                id: 'rain',
+                title: '1. Pengakuan Cinta di Bawah Hujan',
+                genre: 'Romance • Pemula',
+                context: 'Jihyun berlari membawa payung menghampiri Minho yang berdiri menunggu di depan halte bus saat hujan deras turun.',
+                lines: [
+                    {
+                        speaker: 'Jihyun', role: 'f',
+                        kr: '오빠! 왜 여기서 비를 맞고 있어요?',
+                        rom: 'Oppa! Wae yeogiseo bireul matgo isseoyo?',
+                        id: 'Oppa! Kenapa berdiri kehujanan di sini?',
+                        breakdown: [
+                            { w: '오빠', m: 'Kakak laki-laki', g: 'Sapaan akrab perempuan ke pria lebih tua' },
+                            { w: '왜', m: 'Kenapa', g: 'Kata tanya' },
+                            { w: '여기서', m: 'Di sini', g: '여기 (sini) + 서 (partikel lokasi aksi)' },
+                            { w: '비를 맞고 있어요', m: 'Sedang kehujanan', g: '비 (hujan) + 를 (objek) + 맞고 있다 (sedang terkena)' }
+                        ]
+                    },
+                    {
+                        speaker: 'Minho', role: 'm',
+                        kr: '네가 보고 싶어서 기다렸어.',
+                        rom: 'Nega bogo sipeoseo gidaryeosseo.',
+                        id: 'Aku menunggu karena kangen sama kamu.',
+                        breakdown: [
+                            { w: '네가', m: 'Kamu (subjek)', g: '너 (kamu) + 가 (partikel subjek)' },
+                            { w: '보고 싶어서', m: 'Karena kangen / ingin bertemu', g: '보고 싶다 (kangen) + 어서 (karena)' },
+                            { w: '기다렸어', m: 'Sudah menunggu', g: '기다리다 (menunggu) bentuk lampau kasual' }
+                        ]
+                    },
+                    {
+                        speaker: 'Jihyun', role: 'f',
+                        kr: '진짜요? 나도 오빠가 계속 생각났어요.',
+                        rom: 'Jinjjayo? Nado oppaga gyesok saenggangnasseoyo.',
+                        id: 'Beneran? Aku juga terus kepikiran Oppa.',
+                        breakdown: [
+                            { w: '진짜요?', m: 'Beneran? / Serius?', g: '진짜 (sungguh) + 요 (akhiran sopan)' },
+                            { w: '나도', m: 'Aku juga', g: '나 (aku) + 도 (partikel "juga")' },
+                            { w: '생각났어요', m: 'Terpikirkan / teringat', g: '생각나다 (teringat) bentuk lampau sopan' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'office',
+                title: '2. Konfrontasi di Kantor Chaebol',
+                genre: 'Office / Makjang • Menengah',
+                context: 'Direktur Kang memanggil sekretarisnya karena dokumen proyek rahasia bocor ke perusahaan pesaing.',
+                lines: [
+                    {
+                        speaker: 'Direktur Kang', role: 'm',
+                        kr: '김 비서, 이게 도대체 어떻게 된 일입니까?',
+                        rom: 'Gim biseo, ige dodaeche eotteoke doen irimnikka?',
+                        id: 'Sekretaris Kim, bagaimana sebenarnya hal ini bisa terjadi?',
+                        breakdown: [
+                            { w: '김 비서', m: 'Sekretaris Kim', g: 'Marga 김 + Jabatan 비서' },
+                            { w: '도대체', m: 'Sebenarnya / Apa-apaan', g: 'Penekanan emosi kesal/heran' },
+                            { w: '어떻게 된 일입니까?', m: 'Bagaimana bisa terjadi?', g: 'Bentuk tanya sangat formal (-ㅂ니까)' }
+                        ]
+                    },
+                    {
+                        speaker: 'Sekretaris Kim', role: 'f',
+                        kr: '죄송합니다, 이사님. 지금 바로 확인하겠습니다.',
+                        rom: 'Joesonghamnida, isanim. Jigeum baro hwaginhagetseumnida.',
+                        id: 'Mohon maaf, Direktur. Akan segera saya periksa sekarang.',
+                        breakdown: [
+                            { w: '죄송합니다', m: 'Mohon maaf (sangat formal)', g: 'Wajib dipakai ke atasan/klien' },
+                            { w: '이사님', m: 'Direktur', g: '이사 (direktur) + 님 (akhiran hormat)' },
+                            { w: '확인하겠습니다', m: 'Akan saya periksa', g: '확인하다 (memeriksa) + 겠습니다 (tekad formal)' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'pojangmacha',
+                title: '3. Makan Tteokbokki di Pojangmacha',
+                genre: 'Slice of Life • Pemula',
+                context: 'Dua sahabat sepulang kerja mampir ke tenda makan pinggir jalan (Pojangmacha) untuk melepas stres.',
+                lines: [
+                    {
+                        speaker: 'Sora', role: 'f',
+                        kr: '이모님! 여기 떡볶이 일인분 주세요.',
+                        rom: 'Imonim! Yeogi tteokbokki irinbun juseyo.',
+                        id: 'Bibi! Tolong tteokbokki satu porsi di sini.',
+                        breakdown: [
+                            { w: '이모님', m: 'Bibi / Tante (sapaan hormat pemilik kedai)', g: 'Sapaan sopan di restoran Korea' },
+                            { w: '일인분', m: '1 porsi', g: '일 (satu) + 인분 (porsi orang)' },
+                            { w: '주세요', m: 'Tolong berikan', g: '주다 (memberi) + 세요 (permintaan sopan)' }
+                        ]
+                    },
+                    {
+                        speaker: 'Taeyang', role: 'm',
+                        kr: '와, 진짜 맛있겠다! 빨리 먹자!',
+                        rom: 'Wa, jinjja masitgetda! Ppalli meokja!',
+                        id: 'Wah, kelihatannya enak banget! Ayo cepat makan!',
+                        breakdown: [
+                            { w: '맛있겠다', m: 'Pasti enak / Kelihatannya enak', g: '맛있다 (enak) + 겠다 (dugaan)' },
+                            { w: '빨리', m: 'Cepat', g: 'Kata keterangan' },
+                            { w: '먹자', m: 'Ayo makan', g: '먹다 (makan) + 자 (ajakan kasual)' }
+                        ]
+                    },
+                    {
+                        speaker: 'Sora', role: 'f',
+                        kr: '천천히 먹어, 뜨거우니까 조심해!',
+                        rom: 'Cheoncheonhi meogeo, tteugeounikka josimhae!',
+                        id: 'Makan pelan-pelan, hati-hati karena panas!',
+                        breakdown: [
+                            { w: '천천히', m: 'Pelan-pelan', g: 'Lawan kata dari 빨리 (cepat)' },
+                            { w: '뜨거우니까', m: 'Karena panas', g: '뜨겁다 (panas) + 으니까 (alasan)' },
+                            { w: '조심해', m: 'Hati-hati', g: '조심하다 (berhati-hati) bentuk kasual' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'detective',
+                title: '4. Interogasi di Ruang Detektif',
+                genre: 'Thriller / Crime • Menengah',
+                context: 'Detektif Han menekan tersangka utama yang terus menyangkal keberadaannya di lokasi kejadian.',
+                lines: [
+                    {
+                        speaker: 'Detektif Han', role: 'm',
+                        kr: '거짓말하지 마! 증거가 다 나왔어.',
+                        rom: 'Geojitmalhaji ma! Jeunggeoga da nawasseo.',
+                        id: 'Jangan berbohong! Semua barang buktinya sudah keluar.',
+                        breakdown: [
+                            { w: '거짓말하지 마', m: 'Jangan berbohong', g: '거짓말하다 (berbohong) + 지 마 (larangan)' },
+                            { w: '증거가', m: 'Barang bukti', g: '증거 (bukti) + 가 (subjek)' },
+                            { w: '다 나왔어', m: 'Sudah keluar semua', g: '다 (semua) + 나오다 (keluar, lampau)' }
+                        ]
+                    },
+                    {
+                        speaker: 'Tersangka', role: 'm',
+                        kr: '정말 억울합니다! 저는 아무것도 몰라요.',
+                        rom: 'Jeongmal eogulhamnida! Jeoneun amugeotdo mollayo.',
+                        id: 'Saya benar-benar difitnah! Saya tidak tahu apa-apa.',
+                        breakdown: [
+                            { w: '억울합니다', m: 'Merasa diperlakukan tidak adil / difitnah', g: 'Kosakata wajib drakor kriminal' },
+                            { w: '아무것도', m: 'Apa pun juga', g: 'Diikuti bentuk negatif (몰라요 = tidak tahu)' },
+                            { w: '몰라요', m: 'Tidak tahu', g: '모르다 bentuk sopan' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'youth',
+                title: '5. Pertengkaran Sahabat Masa Kecil',
+                genre: 'Youth / School • Pemula',
+                context: 'Yuna kesal karena sahabatnya sejak kecil, Junho, menyembunyikan rencana kepindahannya ke luar negeri.',
+                lines: [
+                    {
+                        speaker: 'Yuna', role: 'f',
+                        kr: '너 왜 나한테 아무 말도 안 했어?',
+                        rom: 'Neo wae nahante amu maldo an haesseo?',
+                        id: 'Kenapa kamu tidak bilang apa-apa padaku?',
+                        breakdown: [
+                            { w: '나한테', m: 'Kepadaku', g: '나 (aku) + 한테 (kepada - bahasa lisan)' },
+                            { w: '아무 말도', m: 'Sepatah kata pun', g: 'Kata penegas dalam kalimat negatif' },
+                            { w: '안 했어', m: 'Tidak melakukan / tidak bilang', g: '안 (tidak) + 하다 (lampau)' }
+                        ]
+                    },
+                    {
+                        speaker: 'Junho', role: 'm',
+                        kr: '말하면 네가 슬퍼할까 봐 그랬지.',
+                        rom: 'Malhamyeon nega seulpeohalkka bwa geuraetji.',
+                        id: 'Aku begitu karena takut kamu bakal sedih kalau aku bilang.',
+                        breakdown: [
+                            { w: '말하면', m: 'Kalau aku bilang', g: '말하다 + 면 (jika/kalau)' },
+                            { w: '슬퍼할까 봐', m: 'Takut/khawatir akan sedih', g: '-(으)ㄹ까 봐 (khawatir terjadi sesuatu)' },
+                            { w: '그랬지', m: 'Begitulah (penegasan)', g: '그렇다 + 았지' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'medical',
+                title: '6. Dokter di Ruang Gawat Darurat',
+                genre: 'Medical Drama • Menengah',
+                context: 'Pasien kecelakaan tiba di UGD dan Dokter Cha segera memimpin tindakan penyelamatan.',
+                lines: [
+                    {
+                        speaker: 'Dokter Cha', role: 'f',
+                        kr: '환자분 의식 있어요? 제 목소리 들리세요?',
+                        rom: 'Hwanjabun uisik isseoyo? Je moksori deulliseyo?',
+                        id: 'Pasien, apakah Anda sadar? Apakah suara saya terdengar?',
+                        breakdown: [
+                            { w: '환자분', m: 'Pasien (sapaan hormat)', g: '환자 (pasien) + 분 (orang - hormat)' },
+                            { w: '의식', m: 'Kesadaran', g: 'Istilah medis dasar' },
+                            { w: '들리세요?', m: 'Apakah terdengar?', g: '들리다 (terdengar) + 세요 (hormat)' }
+                        ]
+                    },
+                    {
+                        speaker: 'Perawat Lee', role: 'm',
+                        kr: '혈압이 떨어지고 있습니다! 빨리 수술실 준비하세요!',
+                        rom: 'Hyeorabi tteoreojigo itseumnida! Ppalli susulsil junbihaseyo!',
+                        id: 'Tekanan darahnya menurun! Cepat siapkan ruang operasi!',
+                        breakdown: [
+                            { w: '혈압이', m: 'Tekanan darah', g: '혈압 + 이 (subjek)' },
+                            { w: '떨어지고 있습니다', m: 'Sedang menurun/turun', g: '-고 있다 (sedang berlangsung)' },
+                            { w: '수술실', m: 'Ruang operasi', g: '수술 (operasi) + 실 (ruangan)' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'saeguk',
+                title: '7. Sumpah Setia di Istana (Saeguk)',
+                genre: 'Historical / Kerajaan • Menengah',
+                context: 'Panglima pengawal istana berlutut di hadapan Putra Mahkota pada malam hari.',
+                lines: [
+                    {
+                        speaker: 'Panglima', role: 'm',
+                        kr: '전하, 소신이 목숨을 걸고 지키겠사옵니다.',
+                        rom: 'Jeonha, sosini mokseumeul geolgo jikigetsaomnida.',
+                        id: 'Yang Mulia, hamba akan melindungi Anda dengan mempertaruhkan nyawa.',
+                        breakdown: [
+                            { w: '전하', m: 'Yang Mulia (Raja / Putra Mahkota)', g: 'Gelar khusus kerajaan Saeguk' },
+                            { w: '소신', m: 'Hamba (rendah hati)', g: 'Kata ganti "saya" oleh pejabat kerajaan' },
+                            { w: '지키겠사옵니다', m: 'Akan melindungi', g: 'Akhiran klasik kerajaan (-사옵니다)' }
+                        ]
+                    },
+                    {
+                        speaker: 'Putra Mahkota', role: 'm',
+                        kr: '고맙다. 너만 믿겠다.',
+                        rom: 'Gomapda. Neoman mitgetda.',
+                        id: 'Terima kasih. Hanya kamu yang kupercaya.',
+                        breakdown: [
+                            { w: '고맙다', m: 'Terima kasih', g: 'Gaya bicara raja ke bawahan (Haerache)' },
+                            { w: '너만', m: 'Hanya kamu', g: '너 (kamu) + 만 (partikel "hanya")' },
+                            { w: '믿겠다', m: 'Akan kupercaya', g: '믿다 (percaya) + 겠다 (tekad)' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'airport',
+                title: '8. Perpisahan di Bandara',
+                genre: 'Melodrama • Pemula-Menengah',
+                context: 'Sebelum pengumuman keberangkatan pesawat, Hyunwoo menahan koper Seoyeon di terminal bandara.',
+                lines: [
+                    {
+                        speaker: 'Hyunwoo', role: 'm',
+                        kr: '가지 마. 나랑 같이 있으면 안 돼?',
+                        rom: 'Gaji ma. Narang gachi isseumyeon an dwae?',
+                        id: 'Jangan pergi. Tidak bisakah kamu tetap bersamaku?',
+                        breakdown: [
+                            { w: '가지 마', m: 'Jangan pergi', g: '가다 + 지 마 (larangan kasual)' },
+                            { w: '나랑', m: 'Denganku', g: '나 + 랑 (bersama/dengan)' },
+                            { w: '있으면 안 돼?', m: 'Tidak bolehkah kalau tinggal/ada?', g: '-(으)면 안 돼? (tidak bolehkah?)' }
+                        ]
+                    },
+                    {
+                        speaker: 'Seoyeon', role: 'f',
+                        kr: '미안해. 하지만 꼭 돌아올게. 약속해.',
+                        rom: 'Mianhae. Hajiman kkok doraolge. Yaksokhae.',
+                        id: 'Maafkan aku. Tapi aku pasti akan kembali. Aku janji.',
+                        breakdown: [
+                            { w: '하지만', m: 'Tetapi / Namun', g: 'Kata hubung pertentangan' },
+                            { w: '꼭 돌아올게', m: 'Pasti akan kembali', g: '꼭 (pasti) + 돌아오다 (kembali) + -(으)ㄹ게 (janji)' },
+                            { w: '약속해', m: 'Aku janji', g: '약속하다 bentuk kasual' }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // TAHAP 5: METODE 4 LANGKAH, LAB SHADOWING & 10 SOAL UJIAN TANPA SUBTITLE
+        const IMMERSION_STEPS = [
+            {
+                step: 1,
+                title: "Tonton dengan Subtitle Indonesia",
+                duration: "10–15 Menit / Adegan",
+                desc: "Pahami alur cerita, emosi karakter, dan konteks situasi terlebih dahulu agar otak tidak stres.",
+                tip: "Fokus tangkap kata-kata yang berulang (misal: 오빠, 진짜, 왜, 가자)."
+            },
+            {
+                step: 2,
+                title: "Tonton Ulang dengan Subtitle Korea (Hangeul)",
+                duration: "10 Menit",
+                desc: "Cocokkan suara yang diucapkan aktor dengan tulisan Hangeul di layar. Ini melatih kecepatan membaca otomatis.",
+                tip: "Pause sejenak pada kalimat pendek yang keren dan baca Hangeul-nya dengan keras."
+            },
+            {
+                step: 3,
+                title: "Teknik Shadowing (Meniru Intonasi & Emosi)",
+                duration: "5–10 Menit",
+                desc: "Putar satu kalimat pendek, pause, lalu tirukan persis nada bicara, emosi, dan kecepatan aktor tersebut.",
+                tip: "Gunakan Lab Shadowing di bawah dengan kecepatan 0.65x lalu naikkan ke 1.0x!"
+            },
+            {
+                step: 4,
+                title: "Matikan Semua Subtitle (Raw Viewing)",
+                duration: "5–10 Menit",
+                desc: "Tonton ulang adegan yang sama tanpa teks sama sekali. Telinga Anda kini mengenali bunyi sebagai makna utuh!",
+                tip: "Ulangi siklus 4 langkah ini pada 1 adegan pendek setiap hari selama 30 hari."
+            }
+        ];
+
+        const SHADOWING_DRILLS = [
+            { id: 'sh1', tag: 'Romantis', kr: '네가 보고 싶어서 계속 기다렸어.', rom: 'Nega bogo sipeoseo gyesok gidaryeosseo.', idMean: 'Aku terus menunggu karena kangen sama kamu.' },
+            { id: 'sh2', tag: 'Emosional', kr: '내가 거짓말하지 말라고 말했잖아!', rom: 'Naega geojitmalhaji mallago malhaetjanha!', idMean: 'Kan aku sudah bilang jangan berbohong!' },
+            { id: 'sh3', tag: 'Kantor', kr: '죄송합니다, 지금 바로 확인하겠습니다.', rom: 'Joesonghamnida, jigeum baro hwaginhagetseumnida.', idMean: 'Mohon maaf, akan segera saya periksa sekarang.' },
+            { id: 'sh4', tag: 'Sehari-hari', kr: '오늘 진짜 고생 많았어요. 맛있는 거 먹으러 갈까요?', rom: 'Oneul jeongmal gosaeng manasseoyo. Masinneun geo meogeureo galkkayo?', idMean: 'Hari ini kerja keras sekali. Bagaimana kalau kita pergi makan yang enak?' },
+            { id: 'sh5', tag: 'Melodrama', kr: '가지 마. 나랑 같이 있으면 안 돼?', rom: 'Gaji ma. Narang gachi isseumyeon an dwae?', idMean: 'Jangan pergi. Tidak bisakah kamu tetap bersamaku?' }
+        ];
+
+        const FINAL_CHALLENGE = [
+            {
+                situation: "Soal 1 (Konflik Kafe): Dua karakter berdebat di depan kafe, lalu salah satunya berkata:",
+                kr: "지금 어디 가요? 내 말 아직 안 끝났어요!",
+                rom: "Jigeum eodi gayo? Nae mal ajik an kkeutnasseoyo!",
+                options: [
+                    "Sekarang mau pergi ke mana? Omonganku belum selesai!",
+                    "Sekarang jam berapa? Aku sudah selesai makan.",
+                    "Ayo kita pergi ke kafe sekarang juga!"
+                ],
+                correct: 0,
+                breakdown: "어디 가요? (Pergi ke mana?) + 내 말 (omonganku) + 아직 안 끝났어요 (belum selesai)."
+            },
+            {
+                situation: "Soal 2 (Pengkhianatan): Tokoh utama wanita menemukan rahasia besar dan terkejut:",
+                kr: "거짓말하지 마! 네가 어떻게 나한테 이럴 수 있어?",
+                rom: "Geojitmalhaji ma! Nega eotteoke nahante ireol su isseo?",
+                options: [
+                    "Jangan menangis! Aku akan selalu membantumu.",
+                    "Jangan berbohong! Bagaimana kamu tega berbuat begini padaku?",
+                    "Cepat katakan yang sebenarnya sebelum terlambat!"
+                ],
+                correct: 1,
+                breakdown: "거짓말하지 마 (Jangan berbohong) + 어떻게 나한테 이럴 수 있어 (bagaimana bisa kamu begini padaku)."
+            },
+            {
+                situation: "Soal 3 (Bandara): Sebelum keberangkatan pesawat, seorang pria menahan tangan pasangannya:",
+                kr: "가지 마. 나랑 같이 있으면 안 돼?",
+                rom: "Gaji ma. Narang gachi isseumyeon an dwae?",
+                options: [
+                    "Hati-hati di jalan. Jangan lupa hubungi aku.",
+                    "Aku tidak bisa ikut denganmu hari ini.",
+                    "Jangan pergi. Tidak bisakah kamu tetap bersamaku?"
+                ],
+                correct: 2,
+                breakdown: "가지 마 (Jangan pergi) + 나랑 같이 있으면 (jika bersama denganku) + 안 돼? (tidak bolehkah?)."
+            },
+            {
+                situation: "Soal 4 (Kantor): Rekan kerja senior mengajak makan setelah lembur:",
+                kr: "오늘 정말 고생 많았어요. 맛있는 거 먹으러 갈까요?",
+                rom: "Oneul jeongmal gosaeng manasseoyo. Masinneun geo meogeureo galkkayo?",
+                options: [
+                    "Hari ini kerja keras sekali. Bagaimana kalau kita pergi makan yang enak?",
+                    "Rapat hari ini dibatalkan. Silakan pulang lebih awal.",
+                    "Kamu terlihat sangat lelah, sebaiknya istirahat saja."
+                ],
+                correct: 0,
+                breakdown: "고생 많았어요 (Sudah bekerja keras) + 맛있는 거 (sesuatu yang enak) + 먹으러 갈까요 (bagaimana kalau pergi makan)."
+            },
+            {
+                situation: "Soal 5 (Telepon Malam): Seseorang menelepon sahabatnya dengan nada khawatir:",
+                kr: "지금 어디야? 비가 많이 오는데 우산은 있어?",
+                rom: "Jigeum eodiya? Biga mani oneunde usaneun isseo?",
+                options: [
+                    "Besok mau ke mana? Cuacanya cerah sekali.",
+                    "Sekarang di mana? Hujannya turun deras, kamu bawa payung?",
+                    "Kenapa tidak mengangkat teleponku sejak tadi pagi?"
+                ],
+                correct: 1,
+                breakdown: "지금 어디야 (Sekarang di mana) + 비가 많이 오는데 (hujan turun deras) + 우산은 있어 (payung ada?)."
+            },
+            {
+                situation: "Soal 6 (Kedai Makan): Dua teman memesan makanan di pojok kedai:",
+                kr: "이모님, 여기 떡볶이 일인분하고 라면 주세요!",
+                rom: "Imonim, yeogi tteokbokki irinbunhago ramyeon juseyo!",
+                options: [
+                    "Bibi, tolong bungkuskan nasi goreng dua porsi.",
+                    "Bibi, maaf kami mau membayar tagihan makanannya.",
+                    "Bibi, tolong tteokbokki satu porsi dan ramyeon di sini!"
+                ],
+                correct: 2,
+                breakdown: "떡볶이 일인분 (tteokbokki 1 porsi) + 하고 (dan) + 라면 주세요 (tolong berikan ramyeon)."
+            },
+            {
+                situation: "Soal 7 (Ruang Rapat): Direktur menanyakan keberadaan sekretarisnya:",
+                kr: "김 비서 지금 회의실에 있어요? 빨리 들어오라고 하세요.",
+                rom: "Gim biseo jigeum hoeuisire isseoyo? Ppalli deureoorago haseyo.",
+                options: [
+                    "Apakah Sekretaris Kim sekarang ada di ruang rapat? Suruh dia cepat masuk.",
+                    "Sekretaris Kim sudah pulang ke rumah karena sakit.",
+                    "Tolong batalkan jadwal rapat dengan Sekretaris Kim hari ini."
+                ],
+                correct: 0,
+                breakdown: "회의실에 있어요 (Ada di ruang rapat) + 빨리 들어오라고 하세요 (suruh cepat masuk)."
+            },
+            {
+                situation: "Soal 8 (Janji Kelingking): Tokoh utama pria menenangkan pasangannya:",
+                kr: "걱정하지 마. 내가 항상 네 옆에 있을게. 약속해.",
+                rom: "Geokjeonghaji ma. Naega hangsang ne yeope isseulge. Yaksokhae.",
+                options: [
+                    "Jangan marah. Aku akan segera mengembalikan bukumu.",
+                    "Jangan khawatir. Aku akan selalu berada di sampingmu. Aku janji.",
+                    "Jangan menangis. Kita pasti akan bertemu lagi tahun depan."
+                ],
+                correct: 1,
+                breakdown: "걱정하지 마 (Jangan khawatir) + 항상 네 옆에 있을게 (akan selalu di sampingmu) + 약속해 (janji)."
+            },
+            {
+                situation: "Soal 9 (Salah Paham): Tokoh wanita mencoba menjelaskan situasi sebenarnya:",
+                kr: "오해하지 마! 그 사람은 그냥 친한 선배일 뿐이야.",
+                rom: "Ohaehaji ma! Geu sarameun geunyang chinhan seonbaeil ppuniya.",
+                options: [
+                    "Jangan salah paham! Orang itu cuma senior yang akrab saja.",
+                    "Jangan mendekat! Aku tidak kenal dengan orang itu.",
+                    "Tolong perkenalkan aku dengan senior barumu di kampus."
+                ],
+                correct: 0,
+                breakdown: "오해하지 마 (Jangan salah paham) + 그냥 친한 선배 (cuma senior yang akrab) + -일 뿐이야 (hanyalah)."
+            },
+            {
+                situation: "Soal 10 (Pengakuan Tulus): Adegan penutup episode dengan musik romantis:",
+                kr: "사실 처음 봤을 때부터 너를 계속 좋아했어.",
+                rom: "Sasil cheoeum bwasseul ttaebuteo neoreul gyesok johahaesseo.",
+                options: [
+                    "Sebenarnya aku sudah tahu rahasiamu sejak pertama bertemu.",
+                    "Sebenarnya aku sudah menyukaimu terus sejak pertama kali melihatmu.",
+                    "Sebenarnya aku ingin meminta maaf atas kejadian kemarin."
+                ],
+                correct: 1,
+                breakdown: "사실 (sebenarnya) + 처음 봤을 때부터 (sejak pertama kali melihat) + 계속 좋아했어 (terus menyukai)."
+            }
+        ];
+
+        // ==========================================
+        // 2. STATE APLIKASI & LOCALSTORAGE
+        // ==========================================
+        const DEFAULT_STATE = {
+            activeStage: 1,
+            xp: 0,
+            globalSpeed: 1.0,
+            completedStages: [],
+            // Tahap 1
+            hangeulTab: 'basicVowels',
+            syllableConsonant: 'ㄱ',
+            syllableVowel: 'ㅏ',
+            syllableBatchim: '',
+            hangeulQuizIndex: 0,
+            hangeulQuizScore: 0,
+            hangeulQuizDone: false,
+            // Tahap 2
+            vocabMode: 'flashcard', // 'flashcard' | 'drill'
+            vocabCategory: 'sapaan',
+            vocabSearch: '',
+            vocabIndex: 0,
+            isCardFlipped: false,
+            masteredVocab: [],
+            vocabDrillScore: 0,
+            vocabDrillQuestion: null,
+            // Tahap 3
+            activeGrammarLesson: 'g1',
+            sbIndex: 0,
+            sbSelectedChunks: [],
+            sbCompleted: [],
+            // Tahap 4
+            activeSceneId: 'rain',
+            subtitleMode: 'beginner',
+            revealedProLines: {},
+            selectedBreakdown: null,
+            // Tahap 5
+            dailyChecklist: [false, false, false, false],
+            shadowingIndex: 0,
+            shadowingSpeed: 0.85,
+            shadowingLoop: false,
+            finalChallengeAnswers: {},
+            audioModeOnly: true
+        };
+
+        let appState = loadState();
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('kdrama_fluency_state_v2');
+                if (saved) {
+                    return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.warn("Gagal memuat state dari localStorage", e);
+            }
+            return { ...DEFAULT_STATE };
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('kdrama_fluency_state_v2', JSON.stringify(appState));
+            } catch (e) {
+                console.warn("Gagal menyimpan state", e);
+            }
+            updateDashboardUI();
+        }
+
+        function addXP(amount, reason = "") {
+            appState.xp += amount;
+            saveState();
+            if (reason) {
+                showToast(`+${amount} XP • ${reason}`, 'xp');
+            }
+            playSuccessSound();
+        }
+
+        function markStageComplete(stageId) {
+            if (!appState.completedStages.includes(stageId)) {
+                appState.completedStages.push(stageId);
+                addXP(50, `Tahap ${stageId} Selesai!`);
+            }
+            saveState();
+            renderNav();
+        }
+
+        // ==========================================
+        // 3. AUDIO TTS (WEB SPEECH API ko-KR) & EFEK SUARA TONE.JS
+        // ==========================================
+        let koreanVoice = null;
+        let ttsSupported = 'speechSynthesis' in window;
+
+        function initKoreanVoice() {
+            if (!ttsSupported) {
+                document.getElementById('tts-fallback-banner').classList.remove('hidden');
+                return;
+            }
+            const loadVoices = () => {
+                const voices = window.speechSynthesis.getVoices();
+                koreanVoice = voices.find(v => v.lang === 'ko-KR' || v.lang === 'ko_KR') ||
+                              voices.find(v => v.lang.toLowerCase().startsWith('ko'));
+
+                const statusLabel = document.getElementById('tts-status-label');
+                if (koreanVoice) {
+                    if (statusLabel) statusLabel.textContent = "Audio KR Aktif";
+                    document.getElementById('tts-fallback-banner').classList.add('hidden');
+                } else if (voices.length > 0) {
+                    if (statusLabel) statusLabel.textContent = "Audio Terbatas";
+                    document.getElementById('tts-fallback-banner').classList.remove('hidden');
+                }
+            };
+            loadVoices();
+            if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = loadVoices;
+            }
+        }
+
+        function speakKorean(text, customRate = null, onEndCallback = null) {
+            if (!ttsSupported) {
+                showToast("Browser tidak mendukung audio TTS. Gunakan panduan cara baca Indonesia.", "warn");
+                if (onEndCallback) onEndCallback();
+                return;
+            }
+
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ko-KR';
+                if (koreanVoice) {
+                    utterance.voice = koreanVoice;
+                }
+                utterance.rate = customRate !== null ? customRate : (appState.globalSpeed || 1.0);
+                utterance.pitch = 1.05;
+
+                utterance.onend = () => {
+                    if (onEndCallback) onEndCallback();
+                };
+                utterance.onerror = () => {
+                    document.getElementById('tts-fallback-banner').classList.remove('hidden');
+                    if (onEndCallback) onEndCallback();
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                document.getElementById('tts-fallback-banner').classList.remove('hidden');
+                if (onEndCallback) onEndCallback();
+            }
+        }
+
+        function setGlobalSpeed(speed) {
+            appState.globalSpeed = speed;
+            saveState();
+            updateSpeedButtonsUI();
+            showToast(`Kecepatan suara diatur ke ${speed}x`, "info");
+        }
+
+        function updateSpeedButtonsUI() {
+            [0.7, 1.0, 1.2].forEach(sp => {
+                const btn = document.getElementById(`speed-btn-${sp.toFixed(1)}`);
+                if (!btn) return;
+                if (Math.abs((appState.globalSpeed || 1.0) - sp) < 0.05) {
+                    btn.className = 'px-1.5 py-0.5 rounded-lg bg-hanbok-indigo text-white transition';
+                } else {
+                    btn.className = 'px-1.5 py-0.5 rounded-lg text-slate-600 hover:bg-slate-100 transition';
+                }
+            });
+        }
+
+        function testKoreanAudio() {
+            speakKorean("안녕하세요! 한국 드라마 재미있어요!");
+            showToast("Memutar: 'Annyeonghaseyo! Hanguk deurama jaemiisseoyo!'", "info");
+        }
+
+        // Efek Suara Ringan Menggunakan Tone.js (Tanpa URL Eksternal)
+        function playSuccessSound() {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    if (Tone.context.state !== 'running') {
+                        Tone.start();
+                    }
+                    const synth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.3 }
+                    }).toDestination();
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.09);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.18);
+                }
+            } catch (e) {}
+        }
+
+        function playWrongSound() {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    if (Tone.context.state !== 'running') {
+                        Tone.start();
+                    }
+                    const synth = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.2, sustain: 0, release: 0.2 }
+                    }).toDestination();
+                    synth.triggerAttackRelease("A3", "8n");
+                }
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 4. NOTIFIKASI TOAST & MODAL
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            let bgClass = 'bg-navy-900 text-white border-navy-800';
+            let icon = 'fa-circle-info text-sky-400';
+
+            if (type === 'xp') {
+                bgClass = 'bg-gradient-to-r from-hanbok-indigo to-coral-500 text-white border-transparent';
+                icon = 'fa-star text-amber-300';
+            } else if (type === 'success') {
+                bgClass = 'bg-emerald-600 text-white border-emerald-500';
+                icon = 'fa-circle-check text-emerald-200';
+            } else if (type === 'warn') {
+                bgClass = 'bg-amber-600 text-white border-amber-500';
+                icon = 'fa-triangle-exclamation text-amber-200';
+            }
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium animate-pop ${bgClass}`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetProgress() {
+            localStorage.removeItem('kdrama_fluency_state_v2');
+            appState = { ...DEFAULT_STATE };
+            saveState();
+            closeResetModal();
+            renderAll();
+            showToast("Progres belajar telah direset. Mari mulai dari awal!", "info");
+        }
+
+        // ==========================================
+        // 5. DASHBOARD & NAVIGASI
+        // ==========================================
+        function updateDashboardUI() {
+            const xp = appState.xp;
+            const maxXp = 1500;
+            const pct = Math.min(100, Math.max(4, Math.round((xp / maxXp) * 100)));
+
+            let levelTitle = "Lv.1 Penonton Pemula";
+            if (xp >= 1200) levelTitle = "Lv.5 K-Drama Native Listener";
+            else if (xp >= 800) levelTitle = "Lv.4 Pendengar Tajam";
+            else if (xp >= 450) levelTitle = "Lv.3 Pemburu Kosakata";
+            else if (xp >= 150) levelTitle = "Lv.2 Pembaca Hangeul";
+
+            document.getElementById('user-level-title').textContent = levelTitle;
+            document.getElementById('xp-display').textContent = `${xp} XP`;
+            document.getElementById('global-progress-bar').style.width = `${pct}%`;
+            updateSpeedButtonsUI();
+        }
+
+        function setActiveStage(stageId) {
+            appState.activeStage = stageId;
+            saveState();
+            renderNav();
+            renderActiveStage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderNav() {
+            const nav = document.getElementById('phase-nav');
+            nav.innerHTML = STAGES_META.map(stage => {
+                const isActive = appState.activeStage === stage.id;
+                const isDone = appState.completedStages.includes(stage.id);
+
+                const activeClasses = isActive
+                    ? 'bg-hanbok-indigo text-white shadow-md shadow-hanbok-indigo/25 border-hanbok-indigo'
+                    : 'bg-cream hover:bg-slate-100 text-navy-800 border-slate-200/80';
+
+                return `
+                    <button onclick="setActiveStage(${stage.id})"
+                        class="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border transition-all shrink-0 text-left ${activeClasses}">
+                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-bold ${isActive ? 'bg-white/20 text-white' : (isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-white text-hanbok-indigo')}">
+                            ${isDone ? '<i class="fa-solid fa-check"></i>' : stage.id}
+                        </div>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider font-bold ${isActive ? 'text-rose-200' : 'text-slate-400'}">
+                                ${stage.short} • ${stage.subtitle}
+                            </div>
+                            <div class="text-xs sm:text-sm font-bold leading-tight">${stage.title}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 6. RENDERER TAHAP 1: FONDASI HANGEUL & ATURAN BATCHIM
+        // ==========================================
+        function combineHangulSyllable(consonant, vowel, batchim = '') {
+            // Rumus Unicode Hangul Syllable: 0xAC00 + (initial * 21 + medial) * 28 + final
+            const initials = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+            const medials = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+            const finals = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
+            const iIdx = initials.indexOf(consonant);
+            const mIdx = medials.indexOf(vowel);
+            const fIdx = finals.indexOf(batchim);
+            if (iIdx === -1 || mIdx === -1 || fIdx === -1) return consonant + vowel + batchim;
+            const code = 0xAC00 + (iIdx * 21 + mIdx) * 28 + fIdx;
+            return String.fromCharCode(code);
+        }
+
+        function getSyllableRomanization(consonant, vowel, batchim = '') {
+            const cMap = { 'ㄱ':'g', 'ㄴ':'n', 'ㄷ':'d', 'ㄹ':'r', 'ㅁ':'m', 'ㅂ':'b', 'ㅅ':'s', 'ㅇ':'', 'ㅈ':'j', 'ㅊ':'ch', 'ㅋ':'k', 'ㅌ':'t', 'ㅍ':'p', 'ㅎ':'h', 'ㄲ':'kk', 'ㄸ':'tt', 'ㅃ':'pp', 'ㅆ':'ss', 'ㅉ':'jj' };
+            const vMap = { 'ㅏ':'a', 'ㅑ':'ya', 'ㅓ':'eo', 'ㅕ':'yeo', 'ㅗ':'o', 'ㅛ':'yo', 'ㅜ':'u', 'ㅠ':'yu', 'ㅡ':'eu', 'ㅣ':'i', 'ㅐ':'ae', 'ㅒ':'yae', 'ㅔ':'e', 'ㅖ':'ye', 'ㅘ':'wa', 'ㅙ':'wae', 'ㅚ':'oe', 'ㅝ':'wo', 'ㅞ':'we', 'ㅟ':'wi', 'ㅢ':'ui' };
+            const fMap = { '':'', 'ㄱ':'k', 'ㄴ':'n', 'ㄷ':'t', 'ㄹ':'l', 'ㅁ':'m', 'ㅂ':'p', 'ㅅ':'t', 'ㅇ':'ng', 'ㅈ':'t', 'ㅎ':'t' };
+            return (cMap[consonant] ?? '') + (vMap[vowel] ?? '') + (fMap[batchim] ?? '');
+        }
+
+        function renderStage1() {
+            const tabs = [
+                { id: 'basicVowels', label: 'Vokal Dasar (10)' },
+                { id: 'compoundVowels', label: 'Vokal Gabungan (11)' },
+                { id: 'basicConsonants', label: 'Konsonan Dasar (14)' },
+                { id: 'doubleConsonants', label: 'Konsonan Ganda (5)' }
+            ];
+
+            const currentList = HANGEUL_DATA[appState.hangeulTab];
+            const combinedChar = combineHangulSyllable(appState.syllableConsonant, appState.syllableVowel, appState.syllableBatchim);
+            const combinedRom = getSyllableRomanization(appState.syllableConsonant, appState.syllableVowel, appState.syllableBatchim);
+
+            const quizItem = HANGEUL_QUIZ[appState.hangeulQuizIndex];
+
+            return `
+                <!-- Hero Banner Tahap 1 -->
+                <div class="bg-gradient-to-r from-hanbok-indigo to-navy-900 rounded-3xl p-6 sm:p-8 text-white mb-6 shadow-xl relative overflow-hidden">
+                    <div class="relative z-10 max-w-2xl">
+                        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-rose-200 text-xs font-bold mb-3">
+                            TAHAP 1 DARI 5 • FONDASI MEMBACA & BUNYI
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Kuasai Hangeul, Batchim & Aturan Bunyi!</h2>
+                        <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                            Pelajari seluruh 40 huruf Hangeul beserta rahasia <strong>Batchim (konsonan akhir)</strong> dan <strong>Penyambungan Bunyi (Yeoneum)</strong> agar telinga Anda langsung paham kenapa ucapan aktor drakor terdengar menyambung!
+                        </p>
+                    </div>
+                    <div class="hidden lg:flex absolute right-8 top-1/2 -translate-y-1/2 text-white/10 font-kr font-black text-9xl select-none">
+                        한글
+                    </div>
+                </div>
+
+                <!-- Bagian A: Tabel Interaktif Hangeul -->
+                <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/80 mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-bold text-navy-900">1. Kamus Lengkap 40 Huruf Hangeul</h3>
+                            <p class="text-xs sm:text-sm text-slate-500">Klik kartu huruf untuk mendengar pelafalan dan contoh katanya di drakor.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 bg-cream p-1.5 rounded-2xl border border-slate-200/70">
+                            ${tabs.map(t => `
+                                <button onclick="appState.hangeulTab='${t.id}'; renderActiveStage();"
+                                    class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${appState.hangeulTab === t.id ? 'bg-hanbok-indigo text-white shadow-sm' : 'text-slate-600 hover:bg-white'}">
+                                    ${t.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+                        ${currentList.map(item => `
+                            <div onclick="speakKorean('${item.example.split(' ')[0]}'); showToast('${item.char} (${item.rom}) → ${item.example}: ${item.meaning}', 'info')"
+                                class="group cursor-pointer bg-cream hover:bg-white rounded-2xl p-4 border border-slate-200/80 hover:border-coral-500 hover:shadow-lg transition-all relative flex flex-col justify-between">
+                                <div class="flex justify-between items-start">
+                                    <span class="text-xs font-extrabold uppercase px-2 py-0.5 rounded-lg bg-white text-hanbok-indigo border border-slate-200/70">
+                                        ${item.rom}
+                                    </span>
+                                    <span class="w-7 h-7 rounded-full bg-white group-hover:bg-coral-500 group-hover:text-white text-slate-400 flex items-center justify-center text-xs transition">
+                                        <i class="fa-solid fa-volume-high"></i>
+                                    </span>
+                                </div>
+                                <div class="my-3 text-center">
+                                    <div class="font-kr text-4xl sm:text-5xl font-black text-navy-900 group-hover:scale-110 transition-transform">
+                                        ${item.char}
+                                    </div>
+                                </div>
+                                <div class="text-center border-t border-slate-200/70 pt-2.5">
+                                    <p class="text-[11px] text-slate-600 font-medium leading-snug mb-1.5">${item.indo}</p>
+                                    <div class="bg-white rounded-xl px-2 py-1 border border-slate-100">
+                                        <div class="font-kr text-xs font-bold text-coral-600">${item.example}</div>
+                                        <div class="text-[10px] text-slate-400">${item.meaning}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+
+                <!-- Bagian B: Panduan Batchim & Perubahan Bunyi -->
+                <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/80 mb-6">
+                    <div class="mb-5">
+                        <span class="text-xs font-bold text-coral-600 uppercase tracking-wider">Kunci Mendengar Alami</span>
+                        <h3 class="text-lg sm:text-xl font-bold text-navy-900">2. Aturan Batchim (Konsonan Akhir) & Perubahan Bunyi</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Klik setiap contoh kata di bawah untuk mendengar perbedaan antara tulisan asli dan pelafalan aslinya di drakor.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${PRONUNCIATION_RULES.map(rule => `
+                            <div class="bg-cream rounded-2xl p-5 border border-slate-200/80 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between gap-2 mb-2">
+                                        <h4 class="font-bold text-navy-900 text-sm sm:text-base">${rule.title}</h4>
+                                        <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-hanbok-indigo text-[10px] font-bold shrink-0">${rule.badge}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed mb-4">${rule.desc}</p>
+                                </div>
+
+                                <div class="space-y-2">
+                                    ${rule.examples.map(ex => `
+                                        <div onclick="speakKorean('${ex.kr}')"
+                                            class="cursor-pointer bg-white hover:border-coral-500 p-3 rounded-xl border border-slate-200/80 transition flex items-center justify-between gap-3">
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <span class="font-kr font-black text-base text-navy-900">${ex.kr}</span>
+                                                    <span class="text-xs font-bold text-coral-600">${ex.pron}</span>
+                                                    <span class="text-xs text-slate-500">• ${ex.mean}</span>
+                                                </div>
+                                                <div class="text-[11px] text-slate-500 mt-0.5">${ex.note}</div>
+                                            </div>
+                                            <span class="w-8 h-8 rounded-xl bg-cream text-hanbok-indigo flex items-center justify-center shrink-0">
+                                                <i class="fa-solid fa-volume-high text-xs"></i>
+                                            </span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+
+                <!-- Bagian C & D: Simulasi Merangkai Suku Kata (+ Batchim) & Mini Kuis -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Simulasi Merangkai Suku Kata -->
+                    <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-coral-600 uppercase tracking-wider">Lab Interaktif</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-navy-900 mb-1">3. Simulasi Blok Suku Kata (+ Batchim)</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 mb-4">Gabungkan Konsonan Awal + Vokal + Batchim Opsional untuk melihat komposisi Unicode Hangeul.</p>
+
+                            <div class="space-y-3 mb-5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">1. Konsonan Awal</label>
+                                    <div class="grid grid-cols-7 gap-1.5">
+                                        ${['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'].map(c => `
+                                            <button onclick="appState.syllableConsonant='${c}'; renderActiveStage();"
+                                                class="py-1.5 rounded-xl font-kr font-bold text-sm border transition ${appState.syllableConsonant === c ? 'bg-hanbok-indigo text-white border-hanbok-indigo' : 'bg-cream text-navy-900 border-slate-200 hover:bg-slate-100'}">
+                                                ${c}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">2. Vokal</label>
+                                    <div class="grid grid-cols-5 gap-1.5">
+                                        ${['ㅏ','ㅑ','ㅓ','ㅕ','ㅗ','ㅛ','ㅜ','ㅠ','ㅡ','ㅣ'].map(v => `
+                                            <button onclick="appState.syllableVowel='${v}'; renderActiveStage();"
+                                                class="py-1.5 rounded-xl font-kr font-bold text-sm border transition ${appState.syllableVowel === v ? 'bg-coral-500 text-white border-coral-500' : 'bg-cream text-navy-900 border-slate-200 hover:bg-slate-100'}">
+                                                ${v}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">3. Batchim / Konsonan Akhir (Opsional)</label>
+                                    <div class="grid grid-cols-8 gap-1.5">
+                                        ${['','ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅇ'].map(b => `
+                                            <button onclick="appState.syllableBatchim='${b}'; renderActiveStage();"
+                                                class="py-1.5 rounded-xl font-kr font-bold text-xs border transition ${appState.syllableBatchim === b ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-cream text-navy-900 border-slate-200 hover:bg-slate-100'}">
+                                                ${b === '' ? 'None' : b}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hasil Gabungan -->
+                        <div class="bg-gradient-to-br from-cream to-rose-50/60 rounded-2xl p-4 border border-rose-200/70 flex items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5 text-sm font-kr font-bold text-slate-500">
+                                <span class="px-2.5 py-1 bg-white rounded-xl border border-slate-200 text-hanbok-indigo">${appState.syllableConsonant}</span>
+                                <span>+</span>
+                                <span class="px-2.5 py-1 bg-white rounded-xl border border-slate-200 text-coral-500">${appState.syllableVowel}</span>
+                                ${appState.syllableBatchim ? `<span>+</span><span class="px-2.5 py-1 bg-white rounded-xl border border-slate-200 text-emerald-600">${appState.syllableBatchim}</span>` : ''}
+                                <span>=</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="text-center">
+                                    <div class="font-kr text-4xl sm:text-5xl font-black text-navy-900">${combinedChar}</div>
+                                    <div class="text-xs font-extrabold text-coral-600 mt-1">Dibaca: "${combinedRom}"</div>
+                                </div>
+                                <button onclick="speakKorean('${combinedChar}')" class="w-11 h-11 rounded-2xl bg-hanbok-indigo hover:bg-navy-800 text-white shadow-lg flex items-center justify-center transition active:scale-95" title="Dengar Bunyi">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Mini Kuis Tebak Hangeul & Batchim (16 Soal) -->
+                    <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Uji Pemahaman (16 Soal)</span>
+                                <span class="text-xs font-bold text-slate-400">Soal ${appState.hangeulQuizIndex + 1} / ${HANGEUL_QUIZ.length}</span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-navy-900 mb-4">4. Kuis Hangeul, Batchim & Penyambungan Bunyi</h3>
+
+                            ${appState.hangeulQuizDone ? `
+                                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center my-4">
+                                    <div class="w-14 h-14 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl mx-auto mb-3 shadow-lg">
+                                        <i class="fa-solid fa-award"></i>
+                                    </div>
+                                    <h4 class="text-lg font-extrabold text-navy-900 mb-1">Kuis Hangeul Selesai!</h4>
+                                    <p class="text-sm text-slate-600 mb-4">Skor Anda: <strong>${appState.hangeulQuizScore} dari ${HANGEUL_QUIZ.length}</strong> benar.</p>
+                                    <div class="flex flex-wrap justify-center gap-3">
+                                        <button onclick="resetHangeulQuiz()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                                            Ulangi Kuis
+                                        </button>
+                                        <button onclick="setActiveStage(2)" class="px-5 py-2 rounded-xl bg-coral-500 hover:bg-coral-600 text-white text-xs font-bold shadow-md">
+                                            Lanjut ke Tahap 2 <i class="fa-solid fa-arrow-right ml-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            ` : `
+                                <p class="text-sm font-semibold text-navy-800 mb-4 leading-relaxed bg-cream p-4 rounded-2xl border border-slate-200/70">
+                                    ${quizItem.q}
+                                </p>
+                                <div class="grid grid-cols-1 gap-2.5">
+                                    ${quizItem.options.map((opt, idx) => `
+                                        <button onclick="answerHangeulQuiz(${idx})"
+                                            class="p-3.5 rounded-2xl border border-slate-200 hover:border-hanbok-indigo hover:bg-indigo-50/40 text-left font-kr font-bold text-sm text-navy-900 transition active:scale-98">
+                                            <span class="inline-block w-6 h-6 rounded-lg bg-slate-100 text-center leading-6 text-xs font-sans mr-2 text-slate-600">${['A','B','C','D'][idx]}</span>
+                                            ${opt}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            `}
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-xs text-slate-500">Selesaikan kuis untuk membuka +50 XP!</span>
+                            <button onclick="markStageComplete(1); setActiveStage(2);" class="text-xs font-bold text-hanbok-indigo hover:underline">
+                                Tandai Selesai & Lanjut →
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            `;
+        }
+
+        function answerHangeulQuiz(selectedIdx) {
+            const q = HANGEUL_QUIZ[appState.hangeulQuizIndex];
+            if (selectedIdx === q.answer) {
+                appState.hangeulQuizScore++;
+                addXP(15, "Jawaban Hangeul Benar!");
+                showToast(`Benar! ${q.exp}`, "success");
+            } else {
+                playWrongSound();
+                showToast(`Kurang tepat. ${q.exp}`, "warn");
+            }
+
+            if (appState.hangeulQuizIndex + 1 < HANGEUL_QUIZ.length) {
+                appState.hangeulQuizIndex++;
+            } else {
+                appState.hangeulQuizDone = true;
+                markStageComplete(1);
+            }
+            saveState();
+            renderActiveStage();
+        }
+
+        function resetHangeulQuiz() {
+            appState.hangeulQuizIndex = 0;
+            appState.hangeulQuizScore = 0;
+            appState.hangeulQuizDone = false;
+            saveState();
+            renderActiveStage();
+        }
+
+        // ==========================================
+        // 7. RENDERER TAHAP 2: BANK KOSAKATA DRAKOR (84+ ITEMS + SEARCH + DRILL)
+        // ==========================================
+        function generateVocabDrillQuestion() {
+            const pool = [...VOCAB_CARDS];
+            const target = pool[Math.floor(Math.random() * pool.length)];
+            const distractors = pool.filter(c => c.id !== target.id).sort(() => 0.5 - Math.random()).slice(0, 3);
+            const options = [target, ...distractors].sort(() => 0.5 - Math.random());
+            return { target, options, answered: null };
+        }
+
+        function renderStage2() {
+            // Filter berdasarkan kategori & pencarian
+            const searchQ = (appState.vocabSearch || '').trim().toLowerCase();
+            let filteredCards = VOCAB_CARDS.filter(c => {
+                const matchCat = searchQ ? true : (c.cat === appState.vocabCategory);
+                const matchSearch = !searchQ ||
+                    c.kr.toLowerCase().includes(searchQ) ||
+                    c.rom.toLowerCase().includes(searchQ) ||
+                    c.idMean.toLowerCase().includes(searchQ);
+                return matchCat && matchSearch;
+            });
+
+            if (filteredCards.length === 0) filteredCards = [VOCAB_CARDS[0]];
+            if (appState.vocabIndex >= filteredCards.length) appState.vocabIndex = 0;
+
+            const card = filteredCards[appState.vocabIndex];
+            const isMastered = appState.masteredVocab.includes(card.id);
+            const totalMastered = appState.masteredVocab.length;
+            const totalCards = VOCAB_CARDS.length;
+
+            if (!appState.vocabDrillQuestion) {
+                appState.vocabDrillQuestion = generateVocabDrillQuestion();
+            }
+            const drill = appState.vocabDrillQuestion;
+
+            return `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-coral-600 text-xs font-bold mb-2">
+                                TAHAP 2 DARI 5 • 84+ KOSAKATA & FRASA DRAKOR
+                            </span>
+                            <h2 class="text-2xl font-extrabold text-navy-900">Bank Kosakata & Frasa Ikonik Drakor</h2>
+                            <p class="text-sm text-slate-500 mt-1">Pilih mode <strong>Flashcard Belajar</strong> atau <strong>Latihan Tebak Cepat</strong> untuk menguji ingatan Anda.</p>
+                        </div>
+
+                        <div class="flex items-center gap-3 shrink-0">
+                            <div class="bg-cream px-4 py-2.5 rounded-2xl border border-slate-200/80 text-right">
+                                <div class="text-[11px] text-slate-500 font-semibold">Kosakata Dihafal</div>
+                                <div class="text-lg font-extrabold text-hanbok-indigo">${totalMastered} <span class="text-xs font-normal text-slate-400">/ ${totalCards}</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Switch Mode Flashcard vs Drill & Kotak Pencarian -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-5 border-b border-slate-100">
+                        <div class="flex gap-2 bg-cream p-1.5 rounded-2xl border border-slate-200/80 self-start">
+                            <button onclick="appState.vocabMode='flashcard'; renderActiveStage();"
+                                class="px-4 py-2 rounded-xl text-xs font-bold transition ${appState.vocabMode === 'flashcard' ? 'bg-hanbok-indigo text-white shadow-sm' : 'text-slate-600 hover:bg-white'}">
+                                <i class="fa-solid fa-clone mr-1.5"></i> Mode Flashcard
+                            </button>
+                            <button onclick="appState.vocabMode='drill'; renderActiveStage();"
+                                class="px-4 py-2 rounded-xl text-xs font-bold transition ${appState.vocabMode === 'drill' ? 'bg-coral-500 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}">
+                                <i class="fa-solid fa-bolt mr-1.5"></i> Latihan Tebak Cepat
+                            </button>
+                        </div>
+
+                        ${appState.vocabMode === 'flashcard' ? `
+                            <div class="relative w-full sm:w-72">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                <input type="text" value="${appState.vocabSearch || ''}"
+                                    oninput="appState.vocabSearch=this.value; appState.vocabIndex=0; renderActiveStage();"
+                                    placeholder="Cari kata Korea, romanisasi, atau arti..."
+                                    class="w-full pl-9 pr-8 py-2 rounded-xl bg-cream border border-slate-200 text-xs focus:outline-none focus:border-hanbok-indigo">
+                                ${appState.vocabSearch ? `<button onclick="appState.vocabSearch=''; renderActiveStage();" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">✕</button>` : ''}
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    ${appState.vocabMode === 'drill' ? `
+                        <!-- MODE LATIHAN TEBAK CEPAT -->
+                        <div class="max-w-xl mx-auto py-4">
+                            <div class="flex justify-between items-center text-xs font-bold text-slate-500 mb-3">
+                                <span>Tebak arti kosakata drakor berikut!</span>
+                                <span class="text-emerald-600">Skor Sesi Ini: ${appState.vocabDrillScore} Benar</span>
+                            </div>
+
+                            <div class="bg-gradient-to-br from-navy-900 to-hanbok-indigo text-white rounded-3xl p-6 text-center shadow-lg mb-5">
+                                <div class="font-kr text-3xl sm:text-5xl font-black mb-2">${drill.target.kr}</div>
+                                <div class="text-sm text-rose-200 font-semibold mb-4">(${drill.target.rom})</div>
+                                <button onclick="speakKorean('${drill.target.kr.replace('/', ' ')}')"
+                                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
+                                    <i class="fa-solid fa-volume-high text-amber-300"></i> Dengar Audio
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-2.5">
+                                ${drill.options.map(opt => {
+                                    let btnStyle = 'bg-cream hover:bg-white border-slate-200 text-navy-900';
+                                    if (drill.answered !== null) {
+                                        if (opt.id === drill.target.id) btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-900';
+                                        else if (opt.id === drill.answered) btnStyle = 'bg-rose-50 border-rose-500 text-rose-900';
+                                    }
+                                    return `
+                                        <button onclick="answerVocabDrill('${opt.id}')"
+                                            class="p-3.5 rounded-2xl border text-left text-xs sm:text-sm font-bold transition ${btnStyle}">
+                                            ${opt.idMean}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            ${drill.answered !== null ? `
+                                <div class="mt-4 flex items-center justify-between bg-slate-100 p-3.5 rounded-2xl">
+                                    <span class="text-xs text-slate-600">${drill.target.note}</span>
+                                    <button onclick="appState.vocabDrillQuestion = generateVocabDrillQuestion(); renderActiveStage();"
+                                        class="shrink-0 ml-3 px-4 py-2 rounded-xl bg-hanbok-indigo text-white text-xs font-bold">
+                                        Soal Berikutnya →
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    ` : `
+                        <!-- Filter 6 Kategori -->
+                        ${!searchQ ? `
+                            <div class="flex flex-wrap gap-2 mb-7">
+                                ${VOCAB_CATEGORIES.map(cat => `
+                                    <button onclick="appState.vocabCategory='${cat.id}'; appState.vocabIndex=0; appState.isCardFlipped=false; renderActiveStage();"
+                                        class="flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold border transition ${appState.vocabCategory === cat.id ? 'bg-hanbok-indigo text-white border-hanbok-indigo shadow-md' : 'bg-cream text-navy-800 border-slate-200 hover:bg-slate-100'}">
+                                        <i class="fa-solid ${cat.icon}"></i>
+                                        <span>${cat.label}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        ` : `
+                            <div class="text-xs text-slate-500 mb-4">Menampilkan <strong>${filteredCards.length}</strong> hasil pencarian untuk "<strong>${appState.vocabSearch}</strong>"</div>
+                        `}
+
+                        <!-- AREA FLASHCARD INTERAKTIF -->
+                        <div class="max-w-xl mx-auto">
+                            <div class="flex justify-between items-center text-xs font-bold text-slate-400 mb-2 px-1">
+                                <span>Kartu ${appState.vocabIndex + 1} dari ${filteredCards.length}</span>
+                                <span>${isMastered ? '<span class="text-emerald-600"><i class="fa-solid fa-circle-check"></i> Sudah Hafal</span>' : 'Klik kartu untuk membalik'}</span>
+                            </div>
+
+                            <div onclick="appState.isCardFlipped = !appState.isCardFlipped; renderActiveStage();"
+                                class="perspective-1000 cursor-pointer h-72 sm:h-80 w-full select-none">
+                                <div class="relative w-full h-full transform-style-3d ${appState.isCardFlipped ? 'rotate-y-180' : ''}">
+                                    <!-- SISI DEPAN (HANGEUL) -->
+                                    <div class="absolute inset-0 backface-hidden bg-gradient-to-br from-cream via-white to-rose-50/50 rounded-3xl border-2 ${isMastered ? 'border-emerald-400' : 'border-slate-200'} shadow-lg p-6 flex flex-col items-center justify-center text-center">
+                                        <span class="px-3 py-1 rounded-full bg-indigo-50 text-hanbok-indigo text-xs font-bold mb-4">
+                                            Bahasa Korea
+                                        </span>
+                                        <div class="font-kr text-3xl sm:text-5xl font-black text-navy-900 mb-3 leading-tight">
+                                            ${card.kr}
+                                        </div>
+                                        <div class="text-sm sm:text-base font-bold text-coral-600 mb-5">
+                                            (${card.rom})
+                                        </div>
+                                        <button onclick="event.stopPropagation(); speakKorean('${card.kr.replace('/', ' ')}');"
+                                            class="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-hanbok-indigo hover:bg-navy-800 text-white text-xs sm:text-sm font-bold shadow-md transition active:scale-95">
+                                            <i class="fa-solid fa-volume-high"></i>
+                                            <span>Dengar Pelafalan</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- SISI BELAKANG (ARTI & KONTEKS DRAKOR) -->
+                                    <div class="absolute inset-0 backface-hidden rotate-y-180 bg-navy-900 text-white rounded-3xl shadow-xl p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+                                        <span class="px-3 py-1 rounded-full bg-white/10 text-rose-300 text-xs font-bold mb-3">
+                                            Arti & Konteks Drakor
+                                        </span>
+                                        <h3 class="text-lg sm:text-2xl font-extrabold text-white mb-3 leading-snug">
+                                            ${card.idMean}
+                                        </h3>
+                                        <p class="text-xs sm:text-sm text-slate-300 bg-white/10 p-4 rounded-2xl leading-relaxed max-w-md">
+                                            <i class="fa-solid fa-clapperboard text-coral-500 mr-1.5"></i> ${card.note}
+                                        </p>
+                                        <span class="text-[11px] text-slate-400 mt-4">Klik kartu lagi untuk kembali ke depan</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Kontrol Navigasi & Tandai Hafal -->
+                            <div class="flex items-center justify-between gap-3 mt-5">
+                                <button onclick="prevVocabCard(${filteredCards.length})" class="px-4 py-3 rounded-2xl bg-cream hover:bg-slate-200 text-navy-900 font-bold text-xs sm:text-sm border border-slate-200 transition">
+                                    <i class="fa-solid fa-chevron-left mr-1"></i> Sebelumnya
+                                </button>
+
+                                <button onclick="toggleMasteredVocab('${card.id}')"
+                                    class="flex-1 py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm transition shadow-md flex items-center justify-center gap-2 ${isMastered ? 'bg-emerald-600 text-white' : 'bg-coral-500 hover:bg-coral-600 text-white'}">
+                                    <i class="fa-solid ${isMastered ? 'fa-circle-check' : 'fa-bookmark'}"></i>
+                                    <span>${isMastered ? 'Sudah Hafal (+10 XP)' : 'Tandai Sudah Hafal'}</span>
+                                </button>
+
+                                <button onclick="nextVocabCard(${filteredCards.length})" class="px-4 py-3 rounded-2xl bg-cream hover:bg-slate-200 text-navy-900 font-bold text-xs sm:text-sm border border-slate-200 transition">
+                                    Berikutnya <i class="fa-solid fa-chevron-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `}
+                </div>
+
+                <!-- Daftar Ringkas Semua Kata di Kategori Ini -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-navy-900 text-base">Daftar Cepat (${filteredCards.length} Kata)</h3>
+                        <button onclick="markStageComplete(2); setActiveStage(3);" class="text-xs font-bold text-hanbok-indigo hover:underline">
+                            Lanjut ke Tahap 3: Tata Bahasa →
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                        ${filteredCards.map((c, i) => `
+                            <div onclick="appState.vocabMode='flashcard'; appState.vocabIndex=${i}; appState.isCardFlipped=false; speakKorean('${c.kr.replace('/', ' ')}'); renderActiveStage();"
+                                class="cursor-pointer p-3.5 rounded-2xl border transition flex items-center justify-between ${appState.vocabIndex === i && appState.vocabMode === 'flashcard' ? 'bg-indigo-50/70 border-hanbok-indigo' : 'bg-cream border-slate-200/70 hover:bg-white'}">
+                                <div>
+                                    <div class="font-kr font-bold text-navy-900 text-sm sm:text-base">${c.kr} <span class="font-sans text-xs font-normal text-coral-600">(${c.rom})</span></div>
+                                    <div class="text-xs text-slate-600 mt-0.5">${c.idMean}</div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    ${appState.masteredVocab.includes(c.id) ? '<i class="fa-solid fa-circle-check text-emerald-500 text-sm"></i>' : ''}
+                                    <span class="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 text-xs">
+                                        <i class="fa-solid fa-volume-high"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function answerVocabDrill(selectedId) {
+            const drill = appState.vocabDrillQuestion;
+            if (!drill || drill.answered !== null) return;
+            drill.answered = selectedId;
+            if (selectedId === drill.target.id) {
+                appState.vocabDrillScore++;
+                addXP(10, "Tebakan kosakata tepat!");
+                speakKorean(drill.target.kr.replace('/', ' '));
+            } else {
+                playWrongSound();
+                showToast(`Kurang tepat! Artinya adalah: ${drill.target.idMean}`, "warn");
+            }
+            saveState();
+            renderActiveStage();
+        }
+
+        function prevVocabCard(totalLen) {
+            appState.vocabIndex = (appState.vocabIndex - 1 + totalLen) % totalLen;
+            appState.isCardFlipped = false;
+            renderActiveStage();
+        }
+
+        function nextVocabCard(totalLen) {
+            appState.vocabIndex = (appState.vocabIndex + 1) % totalLen;
+            appState.isCardFlipped = false;
+            renderActiveStage();
+        }
+
+        function toggleMasteredVocab(cardId) {
+            const idx = appState.masteredVocab.indexOf(cardId);
+            if (idx === -1) {
+                appState.masteredVocab.push(cardId);
+                addXP(10, "Kosakata baru dihafal!");
+                if (appState.masteredVocab.length >= 10) {
+                    markStageComplete(2);
+                }
+            } else {
+                appState.masteredVocab.splice(idx, 1);
+                showToast("Status hafalan dibatalkan.", "info");
+            }
+            saveState();
+            renderActiveStage();
+        }
+
+        // ==========================================
+        // 8. RENDERER TAHAP 3: 10 PELAJARAN TATA BAHASA & SENTENCE BUILDER
+        // ==========================================
+        function getShuffledChunks(ex) {
+            // Deterministik tapi teracak berdasarkan id agar konsisten saat re-render
+            const arr = [...ex.chunks];
+            if (arr.length > 1) {
+                const first = arr.shift();
+                arr.push(first);
+                arr.reverse();
+            }
+            return arr;
+        }
+
+        function renderStage3() {
+            const activeLesson = GRAMMAR_LESSONS.find(l => l.id === appState.activeGrammarLesson) || GRAMMAR_LESSONS[0];
+            const sbEx = SENTENCE_BUILDER_EXERCISES[appState.sbIndex] || SENTENCE_BUILDER_EXERCISES[0];
+            const availableChunks = getShuffledChunks(sbEx);
+            const builtSentence = appState.sbSelectedChunks.join(' ');
+            const targetSentence = sbEx.chunks.join(' ');
+            const isSbSolved = builtSentence === targetSentence;
+
+            return `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 mb-6">
+                    <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-hanbok-indigo text-xs font-bold mb-2">
+                        TAHAP 3 DARI 5 • 10 MODUL TATA BAHASA INTI
+                    </span>
+                    <h2 class="text-2xl font-extrabold text-navy-900 mb-2">Tata Bahasa Inti & Nuansa Percakapan Drakor</h2>
+                    <p class="text-sm text-slate-600 max-w-3xl leading-relaxed mb-6">
+                        Pelajari 10 pola tata bahasa paling sering muncul dalam dialog drama Korea, mulai dari urutan kalimat S-O-K, partikel, hingga akhiran emosi seperti <strong>-잖아</strong> dan <strong>-거든</strong>.
+                    </p>
+
+                    <!-- Tabel Perbandingan Kesopanan: Banmal vs Haeyoche vs Hasipsioche -->
+                    <div class="mb-7 bg-cream rounded-2xl p-4 sm:p-5 border border-slate-200/80">
+                        <h3 class="font-bold text-navy-900 text-sm sm:text-base mb-3">
+                            <i class="fa-solid fa-layer-group text-coral-500 mr-1.5"></i> Tabel Perbandingan Tingkat Kesopanan di Drakor
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm bg-white rounded-xl overflow-hidden">
+                                <thead>
+                                    <tr class="bg-navy-900 text-white">
+                                        <th class="p-3">Tingkat</th>
+                                        <th class="p-3">Situasi Drakor</th>
+                                        <th class="p-3">Makan</th>
+                                        <th class="p-3">Terima Kasih</th>
+                                        <th class="p-3">Maaf</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr>
+                                        <td class="p-3 font-bold text-coral-600">Banmal (반말)</td>
+                                        <td class="p-3 text-slate-600">Sahabat sebaya, adik, kekasih akrab</td>
+                                        <td class="p-3 font-kr font-bold cursor-pointer hover:text-coral-600" onclick="speakKorean('먹어')">먹어 (Meogeo)</td>
+                                        <td class="p-3 font-kr font-bold cursor-pointer hover:text-coral-600" onclick="speakKorean('고마워')">고마워 (Gomawo)</td>
+                                        <td class="p-3 font-kr font-bold cursor-pointer hover:text-coral-600" onclick="speakKorean('미안해')">미안해 (Mianhae)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-bold text-hanbok-indigo">Haeyoche (해요체)</td>
+                                        <td class="p-3 text-slate-600">Sopan standar, rekan kerja, orang baru kenal</td>
+                                        <td class="p-3 font-kr font-bold cursor-pointer hover:text-hanbok-indigo" onclick="speakKorean('먹어요')">먹어요 (Meogeoyo)</td>
+                                        <td class="p-3 font-kr font-bold cursor-pointer hover:text-hanbok-indigo" onclick="speakKorean('고마워요')">고마워요 (Gomawoyo)</td>
+                                        <td class="p-3 font-kr font-bold cursor-pointer hover:text-hanbok-indigo" onclick="speakKorean('미안해요')">미안해요 (Mianhaeyo)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-bold text-navy-900">Hasipsioche (하십시오체)</td>
+                                        <td class="p-3 text-slate-600">Sangat formal: atasan/direktur, berita, pengadilan</td>
+                                        <td class="p-3 font-kr font-bold cursor-pointer hover:text-navy-900" onclick="speakKorean('먹습니다')">먹습니다 (Meokseumnida)</td>
+                                        <td class="p-3 font-kr font-bold cursor-pointer hover:text-navy-900" onclick="speakKorean('감사합니다')">감사합니다 (Gamsahamnida)</td>
+                                        <td class="p-3 font-kr font-bold cursor-pointer hover:text-navy-900" onclick="speakKorean('죄송합니다')">죄송합니다 (Joesonghamnida)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Navigasi 10 Pelajaran Tata Bahasa -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-4 space-y-1.5 max-h-[430px] overflow-y-auto pr-1">
+                            ${GRAMMAR_LESSONS.map(lesson => `
+                                <button onclick="appState.activeGrammarLesson='${lesson.id}'; renderActiveStage();"
+                                    class="w-full p-3 rounded-2xl border text-left transition flex items-center gap-3 ${lesson.id === activeLesson.id ? 'bg-hanbok-indigo text-white border-hanbok-indigo shadow-md' : 'bg-cream hover:bg-white text-navy-900 border-slate-200/80'}">
+                                    <span class="w-7 h-7 rounded-xl text-xs font-extrabold flex items-center justify-center shrink-0 ${lesson.id === activeLesson.id ? 'bg-white/20 text-white' : 'bg-white text-hanbok-indigo'}">
+                                        ${lesson.num}
+                                    </span>
+                                    <span class="text-xs font-bold leading-snug">${lesson.title}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Detail Pelajaran Aktif -->
+                        <div class="lg:col-span-8 bg-cream rounded-3xl p-5 sm:p-6 border border-slate-200/80 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2 text-xs font-bold text-coral-600 mb-1">
+                                    <span>MODUL ${activeLesson.num} DARI 10</span>
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-extrabold text-navy-900 mb-3">${activeLesson.title}</h3>
+                                <div class="bg-white px-4 py-2.5 rounded-xl border border-indigo-200 text-xs sm:text-sm font-bold text-hanbok-indigo mb-3">
+                                    <i class="fa-solid fa-code-branch mr-1.5"></i> Rumus: ${activeLesson.formula}
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5">${activeLesson.desc}</p>
+
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">3 Contoh Kalimat Drakor (Klik untuk Dengar):</h4>
+                                <div class="space-y-2.5">
+                                    ${activeLesson.examples.map(ex => `
+                                        <div onclick="speakKorean('${ex.kr}')"
+                                            class="cursor-pointer bg-white hover:border-coral-500 p-3.5 rounded-2xl border border-slate-200 transition flex items-center justify-between gap-3">
+                                            <div>
+                                                <div class="font-kr font-bold text-base text-navy-900">${ex.kr}</div>
+                                                <div class="text-xs text-coral-600 font-medium">${ex.rom}</div>
+                                                <div class="text-xs text-slate-600 mt-0.5">"${ex.id}"</div>
+                                            </div>
+                                            <span class="w-9 h-9 rounded-xl bg-cream text-hanbok-indigo flex items-center justify-center shrink-0">
+                                                <i class="fa-solid fa-volume-high text-xs"></i>
+                                            </span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Latihan Interaktif: Sentence Builder (10 Kalimat) -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                        <div>
+                            <span class="text-xs font-bold text-coral-600 uppercase tracking-wider">Latihan Merangkai Kalimat</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-navy-900">Korean Sentence Builder (${appState.sbCompleted.length} / ${SENTENCE_BUILDER_EXERCISES.length} Selesai)</h3>
+                            <p class="text-xs sm:text-sm text-slate-500">Klik potongan kata Korea di bawah ini secara berurutan agar sesuai dengan struktur S-O-K!</p>
+                        </div>
+                        <button onclick="markStageComplete(3); setActiveStage(4);" class="px-4 py-2.5 rounded-xl bg-hanbok-indigo text-white text-xs font-bold shadow-sm hover:bg-navy-800 self-start sm:self-auto">
+                            Lanjut ke Tahap 4: 8 Adegan →
+                        </button>
+                    </div>
+
+                    <div class="bg-cream rounded-2xl p-5 border border-slate-200/80">
+                        <div class="flex justify-between items-center text-xs font-bold text-slate-400 mb-2">
+                            <span>Kalimat ${appState.sbIndex + 1} dari ${SENTENCE_BUILDER_EXERCISES.length}</span>
+                            <span>${appState.sbCompleted.includes(sbEx.id) ? '<span class="text-emerald-600"><i class="fa-solid fa-circle-check"></i> Terselesaikan</span>' : ''}</span>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 mb-4">
+                            <div class="text-xs text-slate-400 font-semibold mb-1">Terjemahkan ke Bahasa Korea:</div>
+                            <div class="text-base sm:text-lg font-extrabold text-navy-900">"${sbEx.indo}"</div>
+                            <div class="text-xs text-hanbok-indigo mt-1"><i class="fa-regular fa-lightbulb mr-1"></i> ${sbEx.hint}</div>
+                        </div>
+
+                        <!-- Kotak Jawaban yang Disusun User -->
+                        <div class="min-h-[58px] bg-white rounded-2xl p-3 border-2 ${isSbSolved ? 'border-emerald-500 bg-emerald-50/40' : 'border-dashed border-slate-300'} flex flex-wrap items-center gap-2 mb-4">
+                            ${appState.sbSelectedChunks.length === 0 ? `<span class="text-xs text-slate-400 px-2">Klik potongan kata di bawah untuk menyusun kalimat di sini...</span>` : ''}
+                            ${appState.sbSelectedChunks.map((chunk, idx) => `
+                                <button onclick="removeSbChunk(${idx})"
+                                    class="px-3.5 py-2 rounded-xl bg-hanbok-indigo text-white font-kr font-bold text-sm shadow-sm hover:bg-rose-600 transition">
+                                    ${chunk} <span class="text-[10px] opacity-75 ml-1">✕</span>
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Pilihan Potongan Kata -->
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            ${availableChunks.map(chunk => {
+                                const alreadyUsed = appState.sbSelectedChunks.includes(chunk);
+                                return `
+                                    <button onclick="addSbChunk('${chunk.replace(/'/g, "\\'")}')" ${alreadyUsed ? 'disabled' : ''}
+                                        class="px-4 py-2.5 rounded-xl font-kr font-bold text-sm border transition ${alreadyUsed ? 'bg-slate-200 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white hover:border-coral-500 text-navy-900 border-slate-200 shadow-sm active:scale-95'}">
+                                        ${chunk}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Kontrol & Feedback -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200/70">
+                            <div class="flex gap-2">
+                                <button onclick="appState.sbSelectedChunks = []; renderActiveStage();" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                    Reset Susunan
+                                </button>
+                                <button onclick="checkSentenceBuilder()" class="px-4 py-2 rounded-xl bg-coral-500 hover:bg-coral-600 text-white text-xs font-bold shadow-sm">
+                                    Periksa Jawaban
+                                </button>
+                            </div>
+
+                            <div class="flex gap-2">
+                                <button onclick="changeSbIndex(-1)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-navy-900">← Sebelumnya</button>
+                                <button onclick="changeSbIndex(1)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-navy-900">Berikutnya →</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addSbChunk(chunk) {
+            if (!appState.sbSelectedChunks.includes(chunk)) {
+                appState.sbSelectedChunks.push(chunk);
+                speakKorean(chunk);
+                renderActiveStage();
+            }
+        }
+
+        function removeSbChunk(idx) {
+            appState.sbSelectedChunks.splice(idx, 1);
+            renderActiveStage();
+        }
+
+        function changeSbIndex(delta) {
+            const len = SENTENCE_BUILDER_EXERCISES.length;
+            appState.sbIndex = (appState.sbIndex + delta + len) % len;
+            appState.sbSelectedChunks = [];
+            renderActiveStage();
+        }
+
+        function checkSentenceBuilder() {
+            const sbEx = SENTENCE_BUILDER_EXERCISES[appState.sbIndex];
+            const built = appState.sbSelectedChunks.join(' ');
+            const target = sbEx.chunks.join(' ');
+
+            if (built === target) {
+                speakKorean(target);
+                if (!appState.sbCompleted.includes(sbEx.id)) {
+                    appState.sbCompleted.push(sbEx.id);
+                    addXP(15, "Susunan kalimat S-O-K tepat!");
+                } else {
+                    playSuccessSound();
+                    showToast("Tepat sekali! Susunan kalimat sudah benar.", "success");
+                }
+                if (appState.sbCompleted.length >= 5) {
+                    markStageComplete(3);
+                }
+                saveState();
+                renderActiveStage();
+            } else {
+                playWrongSound();
+                showToast("Urutan masih belum pas. Ingat kata kerja selalu di akhir kalimat!", "warn");
+            }
+        }
+
+        // ==========================================
+        // 9. RENDERER TAHAP 4: 8 SIMULASI ADEGAN DRAKOR (3 MODE SUBTITLE)
+        // ==========================================
+        function renderStage4() {
+            const activeScene = SCENES_DATA.find(s => s.id === appState.activeSceneId) || SCENES_DATA[0];
+
+            const modes = [
+                { id: 'beginner', label: 'Mode 1: Pemula', desc: 'Hangeul + Romanisasi + Arti Indo', badge: 'bg-emerald-100 text-emerald-700' },
+                { id: 'intermediate', label: 'Mode 2: Menengah', desc: 'Hangeul + Arti Indo (Tanpa Romanisasi)', badge: 'bg-amber-100 text-amber-700' },
+                { id: 'pro', label: 'Mode 3: Pro (Tanpa Sub)', desc: 'Hanya Audio & Hangeul', badge: 'bg-rose-100 text-coral-600' }
+            ];
+
+            return `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-coral-600 text-xs font-bold mb-2">
+                                TAHAP 4 DARI 5 • 8 SKENARIO ADEGAN MULTI-GENRE
+                            </span>
+                            <h2 class="text-2xl font-extrabold text-navy-900">Simulasi Adegan Drakor & Kontrol 3 Mode Subtitle</h2>
+                            <p class="text-sm text-slate-600 mt-1">Pilih adegan drakor di bawah, lalu latih telinga Anda dari <strong>Mode Pemula</strong> hingga <strong>Mode Pro (Tanpa Subtitle)</strong>.</p>
+                        </div>
+                        <button onclick="markStageComplete(4); setActiveStage(5);" class="px-4 py-2.5 rounded-xl bg-hanbok-indigo text-white text-xs font-bold shadow-sm hover:bg-navy-800 self-start md:self-auto shrink-0">
+                            Lanjut ke Tahap 5: Shadowing →
+                        </button>
+                    </div>
+
+                    <!-- Pilihan 8 Adegan Drakor -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-6">
+                        ${SCENES_DATA.map(sc => `
+                            <button onclick="appState.activeSceneId='${sc.id}'; appState.selectedBreakdown=null; renderActiveStage();"
+                                class="p-3.5 rounded-2xl border text-left transition ${sc.id === activeScene.id ? 'bg-hanbok-indigo text-white border-hanbok-indigo shadow-md' : 'bg-cream hover:bg-white text-navy-900 border-slate-200'}">
+                                <div class="text-[10px] font-bold uppercase tracking-wider ${sc.id === activeScene.id ? 'text-rose-200' : 'text-coral-600'}">${sc.genre}</div>
+                                <div class="text-xs sm:text-sm font-extrabold mt-0.5 leading-snug">${sc.title}</div>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Kontrol 3 Mode Subtitle -->
+                    <div class="bg-cream rounded-2xl p-4 border border-slate-200/80 mb-6">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">Pilih Level Subtitle Latihan:</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            ${modes.map(m => `
+                                <button onclick="appState.subtitleMode='${m.id}'; renderActiveStage();"
+                                    class="p-3 rounded-xl border text-left transition ${appState.subtitleMode === m.id ? 'bg-white border-coral-500 shadow-sm ring-2 ring-coral-500/20' : 'bg-white/60 border-slate-200 hover:bg-white'}">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="text-xs font-extrabold text-navy-900">${m.label}</span>
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${m.badge}">${appState.subtitleMode === m.id ? 'Aktif' : 'Pilih'}</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-500">${m.desc}</div>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Layar Naskah Adegan -->
+                    <div class="bg-navy-900 text-white rounded-3xl p-5 sm:p-7 shadow-xl">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-white/10">
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-extrabold text-white">${activeScene.title}</h3>
+                                <p class="text-xs text-slate-300 mt-1"><i class="fa-solid fa-film text-coral-500 mr-1.5"></i>${activeScene.context}</p>
+                            </div>
+                            <button onclick="playFullScene('${activeScene.id}')"
+                                class="px-4 py-2.5 rounded-xl bg-coral-500 hover:bg-coral-600 text-white text-xs font-bold flex items-center gap-2 shadow-lg shrink-0 self-start sm:self-auto active:scale-95 transition">
+                                <i class="fa-solid fa-play"></i>
+                                <span>Putar Seluruh Dialog</span>
+                            </button>
+                        </div>
+
+                        <div class="space-y-4">
+                            ${activeScene.lines.map((line, lIdx) => {
+                                const lineKey = `${activeScene.id}_${lIdx}`;
+                                const isRevealed = !!appState.revealedProLines[lineKey];
+                                const isSelected = appState.selectedBreakdown && appState.selectedBreakdown.sceneId === activeScene.id && appState.selectedBreakdown.lineIdx === lIdx;
+
+                                return `
+                                    <div class="bg-white/10 rounded-2xl p-4 sm:p-5 border ${isSelected ? 'border-amber-400' : 'border-white/10'}">
+                                        <div class="flex items-center justify-between gap-2 mb-2">
+                                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${line.role === 'f' ? 'bg-rose-500/30 text-rose-200' : 'bg-sky-500/30 text-sky-200'}">
+                                                ${line.speaker}
+                                            </span>
+                                            <div class="flex items-center gap-2">
+                                                <button onclick="speakKorean('${line.kr}')"
+                                                    class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-coral-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+                                                    <i class="fa-solid fa-volume-high"></i> Dengar
+                                                </button>
+                                                <button onclick="toggleLineBreakdown('${activeScene.id}', ${lIdx})"
+                                                    class="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 text-xs font-bold transition">
+                                                    <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Bedah Kata
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Baris Hangeul -->
+                                        <div class="font-kr text-lg sm:text-2xl font-bold text-white leading-snug mb-1.5">
+                                            ${line.kr}
+                                        </div>
+
+                                        <!-- Romanisasi (Hanya Mode Pemula) -->
+                                        ${appState.subtitleMode === 'beginner' ? `
+                                            <div class="text-xs sm:text-sm text-rose-200 font-medium mb-1">${line.rom}</div>
+                                        ` : ''}
+
+                                        <!-- Terjemahan Indonesia -->
+                                        ${appState.subtitleMode !== 'pro' || isRevealed ? `
+                                            <div class="text-xs sm:text-sm text-slate-200 bg-navy-900/50 px-3 py-2 rounded-xl border border-white/10 mt-2">
+                                                "${line.id}"
+                                            </div>
+                                        ` : `
+                                            <button onclick="appState.revealedProLines['${lineKey}'] = true; renderActiveStage();"
+                                                class="mt-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-amber-300 border border-dashed border-amber-300/40">
+                                                <i class="fa-solid fa-eye mr-1"></i> Intip Arti Indonesia (Mode Tanpa Subtitle)
+                                            </button>
+                                        `}
+
+                                        <!-- Panel Bedah Kata & Tata Bahasa -->
+                                        ${isSelected ? `
+                                            <div class="mt-3 pt-3 border-t border-white/15 animate-pop">
+                                                <div class="text-[11px] font-bold text-amber-300 uppercase tracking-wider mb-2">Bedah Kosakata & Tata Bahasa Kalimat Ini:</div>
+                                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                                    ${line.breakdown.map(b => `
+                                                        <div onclick="speakKorean('${b.w}')" class="cursor-pointer bg-navy-900/70 hover:bg-navy-900 p-2.5 rounded-xl border border-white/10">
+                                                            <div class="font-kr font-bold text-sm text-rose-300">${b.w} <span class="font-sans text-xs text-white font-semibold">→ ${b.m}</span></div>
+                                                            <div class="text-[11px] text-slate-300 mt-0.5">${b.g}</div>
+                                                        </div>
+                                                    `).join('')}
+                                                </div>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleLineBreakdown(sceneId, lineIdx) {
+            if (appState.selectedBreakdown && appState.selectedBreakdown.sceneId === sceneId && appState.selectedBreakdown.lineIdx === lineIdx) {
+                appState.selectedBreakdown = null;
+            } else {
+                appState.selectedBreakdown = { sceneId, lineIdx };
+            }
+            renderActiveStage();
+        }
+
+        function playFullScene(sceneId) {
+            const scene = SCENES_DATA.find(s => s.id === sceneId);
+            if (!scene) return;
+            let idx = 0;
+            function nextLine() {
+                if (idx >= scene.lines.length) {
+                    addXP(10, "Menyimak penuh 1 adegan drakor!");
+                    return;
+                }
+                const line = scene.lines[idx];
+                idx++;
+                speakKorean(line.kr, null, () => {
+                    setTimeout(nextLine, 750);
+                });
+            }
+            nextLine();
+        }
+
+        // ==========================================
+        // 10. RENDERER TAHAP 5: LAB SHADOWING & UJIAN TANPA SUBTITLE (10 SOAL)
+        // ==========================================
+        function renderStage5() {
+            const allAnswered = Object.keys(appState.finalChallengeAnswers).length === FINAL_CHALLENGE.length;
+            let score = 0;
+            FINAL_CHALLENGE.forEach((item, idx) => {
+                if (appState.finalChallengeAnswers[idx] === item.correct) score++;
+            });
+
+            const shLine = SHADOWING_DRILLS[appState.shadowingIndex] || SHADOWING_DRILLS[0];
+
+            return `
+                <!-- Panduan 4-Step Immersion Method -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 mb-6">
+                    <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-2">
+                        TAHAP 5 DARI 5 • LAB SHADOWING & UJIAN AKHIR
+                    </span>
+                    <h2 class="text-2xl font-extrabold text-navy-900 mb-2">Metode Shadowing & Habit Nonton Tanpa Subtitle</h2>
+                    <p class="text-sm text-slate-600 max-w-3xl mb-6">
+                        Terapkan siklus <strong>4-Step K-Drama Immersion Method</strong> ini pada 1 adegan berdurasi 3–5 menit setiap hari agar otak terbiasa memproses Bahasa Korea secara otomatis tanpa menerjemahkan di kepala.
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
+                        ${IMMERSION_STEPS.map((st, idx) => {
+                            const checked = appState.dailyChecklist[idx];
+                            return `
+                                <div onclick="toggleChecklist(${idx})"
+                                    class="cursor-pointer rounded-2xl p-5 border transition flex flex-col justify-between ${checked ? 'bg-emerald-50/70 border-emerald-400' : 'bg-cream hover:bg-white border-slate-200'}">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="px-2.5 py-1 rounded-lg ${checked ? 'bg-emerald-600 text-white' : 'bg-hanbok-indigo text-white'} text-xs font-bold">
+                                                Langkah ${st.step}
+                                            </span>
+                                            <span class="w-6 h-6 rounded-full border flex items-center justify-center text-xs ${checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 bg-white text-transparent'}">
+                                                <i class="fa-solid fa-check"></i>
+                                            </span>
+                                        </div>
+                                        <h3 class="font-bold text-navy-900 text-sm mb-1">${st.title}</h3>
+                                        <div class="text-[11px] font-bold text-coral-600 mb-2"><i class="fa-regular fa-clock mr-1"></i>${st.duration}</div>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-3">${st.desc}</p>
+                                    </div>
+                                    <div class="bg-white/80 p-2.5 rounded-xl border border-slate-200/60 text-[11px] text-slate-500">
+                                        <strong class="text-navy-800">Tips:</strong> ${st.tip}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- INTERACTIVE SHADOWING PLAYER -->
+                    <div class="bg-cream rounded-3xl p-5 sm:p-6 border border-slate-200/80">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                            <div>
+                                <span class="text-xs font-bold text-coral-600 uppercase tracking-wider">Interactive Shadowing Player</span>
+                                <h3 class="text-lg font-extrabold text-navy-900">Latihan Meniru Intonasi & Kecepatan Aktor</h3>
+                            </div>
+                            <div class="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 self-start">
+                                ${[0.65, 0.85, 1.0, 1.2].map(sp => `
+                                    <button onclick="appState.shadowingSpeed=${sp}; renderActiveStage();"
+                                        class="px-2.5 py-1 rounded-xl text-xs font-bold transition ${Math.abs(appState.shadowingSpeed - sp) < 0.02 ? 'bg-hanbok-indigo text-white' : 'text-slate-600 hover:bg-slate-100'}">
+                                        ${sp}x
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 mb-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-rose-100 text-coral-600 text-[11px] font-bold">Dialog ${appState.shadowingIndex + 1}/${SHADOWING_DRILLS.length} • ${shLine.tag}</span>
+                                <button onclick="appState.shadowingLoop = !appState.shadowingLoop; renderActiveStage();"
+                                    class="px-3 py-1 rounded-xl text-xs font-bold border transition ${appState.shadowingLoop ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-cream text-slate-600 border-slate-200'}">
+                                    <i class="fa-solid fa-repeat mr-1"></i> ${appState.shadowingLoop ? 'Loop 3x Aktif' : 'Mode Loop 3x'}
+                                </button>
+                            </div>
+                            <div class="font-kr text-xl sm:text-2xl font-black text-navy-900 my-2">${shLine.kr}</div>
+                            <div class="text-xs sm:text-sm font-semibold text-coral-600 mb-1">${shLine.rom}</div>
+                            <div class="text-xs text-slate-500">"${shLine.idMean}"</div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex gap-2">
+                                <button onclick="playShadowingLine()"
+                                    class="px-5 py-2.5 rounded-2xl bg-coral-500 hover:bg-coral-600 text-white text-xs sm:text-sm font-bold shadow-md flex items-center gap-2 active:scale-95 transition">
+                                    <i class="fa-solid fa-microphone-lines"></i>
+                                    <span>Putar & Tirukan (${appState.shadowingSpeed}x)</span>
+                                </button>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="appState.shadowingIndex = (appState.shadowingIndex - 1 + SHADOWING_DRILLS.length) % SHADOWING_DRILLS.length; renderActiveStage();"
+                                    class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-navy-900">← Sebelumnya</button>
+                                <button onclick="appState.shadowingIndex = (appState.shadowingIndex + 1) % SHADOWING_DRILLS.length; renderActiveStage();"
+                                    class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-navy-900">Berikutnya →</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UJIAN AKHIR: TANTANGAN TONTON TANPA SUBTITLE (10 SOAL) -->
+                <div class="bg-gradient-to-br from-navy-900 via-hanbok-indigo to-navy-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-coral-500 text-white text-xs font-bold mb-2">
+                                UJIAN AKHIR • 10 SOAL TANPA SUBTITLE
+                            </span>
+                            <h3 class="text-xl sm:text-2xl font-extrabold">Simulasi "Tonton Tanpa Subtitle"</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                                Dengarkan 10 potongan dialog drakor berikut dan pilih terjemahan yang paling akurat!
+                            </p>
+                        </div>
+
+                        <!-- Toggle Audio-Only Mode -->
+                        <button onclick="appState.audioModeOnly = !appState.audioModeOnly; renderActiveStage();"
+                            class="px-4 py-2.5 rounded-2xl border text-xs font-bold transition flex items-center gap-2 shrink-0 ${appState.audioModeOnly ? 'bg-amber-400 text-navy-900 border-amber-400' : 'bg-white/10 text-white border-white/20 hover:bg-white/20'}">
+                            <i class="fa-solid ${appState.audioModeOnly ? 'fa-ear-listen' : 'fa-eye'}"></i>
+                            <span>${appState.audioModeOnly ? 'Hard Mode: Teks Disembunyikan' : 'Tampilkan Hangeul (Hint)'}</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-5">
+                        ${FINAL_CHALLENGE.map((item, qIdx) => {
+                            const userChoice = appState.finalChallengeAnswers[qIdx];
+                            return `
+                                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/15">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                                        <span class="text-xs font-bold text-rose-300">${item.situation}</span>
+                                        <button onclick="speakKorean('${item.kr}')"
+                                            class="self-start sm:self-auto px-4 py-2 rounded-xl bg-coral-500 hover:bg-coral-600 text-white text-xs font-bold flex items-center gap-2 shadow-md transition active:scale-95">
+                                            <i class="fa-solid fa-volume-high"></i>
+                                            <span>Putar Dialog Audio</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- Teks Hangeul (Disembunyikan secara default di Hard Mode sampai dijawab) -->
+                                    ${appState.audioModeOnly && userChoice === undefined ? `
+                                        <div class="py-3 px-4 rounded-xl bg-navy-900/60 border border-dashed border-white/20 text-xs text-slate-300 mb-4">
+                                            <i class="fa-solid fa-headphones text-amber-300 mr-1.5"></i> Mode Telinga Murni: Klik <strong>Putar Dialog Audio</strong> di atas dan dengarkan baik-baik tanpa membaca teks!
+                                        </div>
+                                    ` : `
+                                        <div class="font-kr text-lg sm:text-xl font-bold text-white bg-navy-900/50 px-4 py-3 rounded-xl border border-white/10 mb-4">
+                                            "${item.kr}"
+                                            ${userChoice !== undefined ? `<div class="font-sans text-xs font-normal text-rose-200 mt-1">${item.rom}</div>` : ''}
+                                        </div>
+                                    `}
+
+                                    <div class="grid grid-cols-1 gap-2.5">
+                                        ${item.options.map((opt, oIdx) => {
+                                            let optClass = 'bg-white/10 hover:bg-white/20 border-white/15 text-white';
+                                            if (userChoice !== undefined) {
+                                                if (oIdx === item.correct) optClass = 'bg-emerald-500/30 border-emerald-400 text-emerald-100';
+                                                else if (userChoice === oIdx) optClass = 'bg-rose-500/30 border-rose-400 text-rose-100';
+                                            }
+                                            return `
+                                                <button onclick="answerFinalChallenge(${qIdx}, ${oIdx})"
+                                                    class="p-3.5 rounded-xl border text-left text-xs sm:text-sm font-medium transition ${optClass}">
+                                                    <span class="inline-block w-6 h-6 rounded-lg bg-white/15 text-center leading-6 text-xs font-bold mr-2">${['A','B','C'][oIdx]}</span>
+                                                    ${opt}
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+
+                                    ${userChoice !== undefined ? `
+                                        <div class="mt-3 p-3 rounded-xl bg-navy-900/60 text-xs text-slate-200 border border-white/10">
+                                            <strong class="text-amber-300">Bedah Makna:</strong> ${item.breakdown}
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    ${allAnswered ? `
+                        <div class="mt-8 bg-white text-navy-900 rounded-3xl p-6 sm:p-8 text-center shadow-2xl animate-pop">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-coral-500 text-white flex items-center justify-center text-3xl mx-auto mb-4 shadow-lg">
+                                <i class="fa-solid fa-crown"></i>
+                            </div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider mb-2">
+                                Lencana Terbuka: K-Drama Native Listener
+                            </span>
+                            <h4 class="text-2xl font-extrabold mb-2">Selamat! Anda Menyelesaikan Seluruh Kurikulum!</h4>
+                            <p class="text-sm text-slate-600 max-w-xl mx-auto mb-4">
+                                Skor Ujian Tanpa Subtitle Anda: <strong class="text-coral-600">${score} dari ${FINAL_CHALLENGE.length}</strong> tepat. Terus terapkan teknik <em>4-Step Immersion</em> setiap hari saat menonton drama favorit Anda!
+                            </p>
+                            <button onclick="resetFinalChallenge()" class="px-5 py-2.5 rounded-xl bg-hanbok-indigo hover:bg-navy-800 text-white text-xs font-bold transition">
+                                Ulangi Tantangan Akhir
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function playShadowingLine() {
+            const shLine = SHADOWING_DRILLS[appState.shadowingIndex] || SHADOWING_DRILLS[0];
+            const repeats = appState.shadowingLoop ? 3 : 1;
+            let count = 0;
+
+            function runStep() {
+                if (count >= repeats) {
+                    addXP(5, "Latihan Shadowing selesai!");
+                    return;
+                }
+                count++;
+                if (repeats > 1) {
+                    showToast(`Pengulangan Shadowing ${count} dari ${repeats}... Tirukan suaranya!`, "info");
+                }
+                speakKorean(shLine.kr, appState.shadowingSpeed, () => {
+                    if (count < repeats) {
+                        setTimeout(runStep, 1200); // Jeda 1.2 detik agar user sempat menirukan
+                    } else {
+                        addXP(5, "Latihan Shadowing selesai!");
+                    }
+                });
+            }
+            runStep();
+        }
+
+        function toggleChecklist(idx) {
+            appState.dailyChecklist[idx] = !appState.dailyChecklist[idx];
+            if (appState.dailyChecklist[idx]) {
+                addXP(5, "Langkah immersion harian dicentang!");
+            }
+            saveState();
+            renderActiveStage();
+        }
+
+        function answerFinalChallenge(qIdx, oIdx) {
+            if (appState.finalChallengeAnswers[qIdx] !== undefined) return;
+            appState.finalChallengeAnswers[qIdx] = oIdx;
+            const item = FINAL_CHALLENGE[qIdx];
+            if (oIdx === item.correct) {
+                addXP(20, "Tebakan dialog tanpa subtitle tepat!");
+            } else {
+                playWrongSound();
+                showToast("Belum tepat, simak bedah maknanya di bawah soal!", "warn");
+            }
+
+            if (Object.keys(appState.finalChallengeAnswers).length === FINAL_CHALLENGE.length) {
+                markStageComplete(5);
+            }
+            saveState();
+            renderActiveStage();
+        }
+
+        function resetFinalChallenge() {
+            appState.finalChallengeAnswers = {};
+            saveState();
+            renderActiveStage();
+        }
+
+        // ==========================================
+        // 11. RENDERER UTAMA
+        // ==========================================
+        function renderActiveStage() {
+            const container = document.getElementById('stage-container');
+            if (!container) return;
+
+            switch (appState.activeStage) {
+                case 1:
+                    container.innerHTML = renderStage1();
+                    break;
+                case 2:
+                    container.innerHTML = renderStage2();
+                    break;
+                case 3:
+                    container.innerHTML = renderStage3();
+                    break;
+                case 4:
+                    container.innerHTML = renderStage4();
+                    break;
+                case 5:
+                    container.innerHTML = renderStage5();
+                    break;
+                default:
+                    container.innerHTML = renderStage1();
+            }
+        }
+
+        function renderAll() {
+            updateDashboardUI();
+            renderNav();
+            renderActiveStage();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initKoreanVoice();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
